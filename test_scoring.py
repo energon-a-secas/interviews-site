@@ -31,11 +31,11 @@ for cat in CATEGORIES.values():
 PROBE_QUESTIONS = ["tech-p1", "tech-p2", "own-p1", "solve-p1", "solve-p2", "solve-p3", "solve-p4", "solve-p5"]
 
 VERDICTS = [
-    {"min": 83, "label": "Strong Pass",  "cls": "verdict-strong-pass"},
-    {"min": 67, "label": "Likely Pass",   "cls": "verdict-likely-pass"},
-    {"min": 50, "label": "Borderline",    "cls": "verdict-borderline"},
-    {"min": 33, "label": "Unlikely",      "cls": "verdict-unlikely"},
-    {"min": 0,  "label": "No Pass",       "cls": "verdict-no-pass"},
+    {"min": 83, "label": "Mostly strong ratings",  "cls": "verdict-strong-pass"},
+    {"min": 67, "label": "More strong than weak",   "cls": "verdict-likely-pass"},
+    {"min": 50, "label": "Mixed ratings",    "cls": "verdict-borderline"},
+    {"min": 33, "label": "More weak than strong",      "cls": "verdict-unlikely"},
+    {"min": 0,  "label": "Mostly weak ratings",       "cls": "verdict-no-pass"},
 ]
 
 
@@ -89,23 +89,25 @@ def get_verdict(pct: int) -> dict:
 def calculate_score(answers: dict) -> dict:
     """
     Takes a dict of {question_name: score} and returns full assessment.
-    Scores must be 0, 1, or 2. Missing questions default to 1 (neutral).
+    Scores must be 0, 1, or 2. A missing question is unrated: its category
+    has no score, and the whole session has no percentage or band.
     """
     category_scores = {}
-    total = 0
-
     for cat_key, cat in CATEGORIES.items():
-        cat_score = sum(answers.get(q, 1) for q in cat["questions"])
-        category_scores[cat_key] = cat_score
-        total += cat_score
+        values = [answers.get(q) for q in cat["questions"]]
+        category_scores[cat_key] = None if None in values else sum(values)
 
-    pct = round((total / 36) * 100)
-    verdict = get_verdict(pct)
+    rated = [answers[q] for q in ALL_QUESTIONS if answers.get(q) is not None]
+    complete = len(rated) == len(ALL_QUESTIONS)
+    total = sum(rated)
+    pct = round((total / 36) * 100) if complete else None
+    verdict = get_verdict(pct) if complete else {"label": None, "cls": None}
+    known = {k: v for k, v in category_scores.items() if v is not None}
 
     # Determine probe recommendations
-    tech_weak = any(answers.get(q, 1) == 0 for q in CATEGORIES["tech"]["questions"])
-    own_weak = any(answers.get(q, 1) == 0 for q in CATEGORIES["own"]["questions"])
-    solve_weak = any(answers.get(q, 1) == 0 for q in CATEGORIES["solve"]["questions"])
+    tech_weak = any(answers.get(q) == 0 for q in CATEGORIES["tech"]["questions"])
+    own_weak = any(answers.get(q) == 0 for q in CATEGORIES["own"]["questions"])
+    solve_weak = any(answers.get(q) == 0 for q in CATEGORIES["solve"]["questions"])
 
     # Probe scores (if provided)
     probe_scores = {}
@@ -114,16 +116,18 @@ def calculate_score(answers: dict) -> dict:
             probe_scores[pq] = answers[pq]
 
     # Strengths and concerns
-    strengths = [cat_key for cat_key, s in category_scores.items() if s >= 5]
-    concerns = [cat_key for cat_key, s in category_scores.items() if s <= 2]
-    weak_cats = [cat_key for cat_key, s in category_scores.items() if s <= 3]
+    strengths = [cat_key for cat_key, s in known.items() if s >= 5]
+    concerns = [cat_key for cat_key, s in known.items() if s <= 2]
+    weak_cats = [cat_key for cat_key, s in known.items() if s <= 3]
 
     # Piece profile matching
-    piece_matches = calculate_piece_matches(category_scores)
-    best_piece = max(piece_matches, key=piece_matches.get)
+    piece_matches = calculate_piece_matches(category_scores) if complete else None
+    best_piece = max(piece_matches, key=piece_matches.get) if complete else None
 
     return {
         "total": total,
+        "rated": len(rated),
+        "complete": complete,
         "max": 36,
         "percentage": pct,
         "verdict": verdict["label"],
@@ -277,10 +281,21 @@ class TestScoringEngine(unittest.TestCase):
         self.assertEqual(result["total"], 18)
         self.assertEqual(result["percentage"], 50)
 
-    def test_missing_answers_default_to_1(self):
+    def test_nothing_rated_has_no_result(self):
         result = calculate_score({})
-        self.assertEqual(result["total"], 18)
-        self.assertEqual(result["percentage"], 50)
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["percentage"])
+        self.assertIsNone(result["verdict"])
+        self.assertIsNone(result["best_piece"])
+        self.assertEqual(result["strengths"] + result["concerns"] + result["weak_categories"], [])
+
+    def test_one_missing_answer_withholds_the_result(self):
+        answers = {q: 2 for q in ALL_QUESTIONS if q != "vibe-3"}
+        result = calculate_score(answers)
+        self.assertEqual(result["rated"], 17)
+        self.assertIsNone(result["verdict"])
+        self.assertIsNone(result["category_scores"]["vibe"])
+        self.assertEqual(result["category_scores"]["comm"], 6)
 
     def test_category_score_isolation(self):
         answers = {q: 0 for q in ALL_QUESTIONS}
@@ -302,33 +317,33 @@ class TestVerdicts(unittest.TestCase):
     """Tests for verdict thresholds."""
 
     def test_strong_pass(self):
-        self.assertEqual(get_verdict(100)["label"], "Strong Pass")
-        self.assertEqual(get_verdict(83)["label"], "Strong Pass")
+        self.assertEqual(get_verdict(100)["label"], "Mostly strong ratings")
+        self.assertEqual(get_verdict(83)["label"], "Mostly strong ratings")
 
     def test_likely_pass(self):
-        self.assertEqual(get_verdict(82)["label"], "Likely Pass")
-        self.assertEqual(get_verdict(67)["label"], "Likely Pass")
+        self.assertEqual(get_verdict(82)["label"], "More strong than weak")
+        self.assertEqual(get_verdict(67)["label"], "More strong than weak")
 
     def test_borderline(self):
-        self.assertEqual(get_verdict(66)["label"], "Borderline")
-        self.assertEqual(get_verdict(50)["label"], "Borderline")
+        self.assertEqual(get_verdict(66)["label"], "Mixed ratings")
+        self.assertEqual(get_verdict(50)["label"], "Mixed ratings")
 
     def test_unlikely(self):
-        self.assertEqual(get_verdict(49)["label"], "Unlikely")
-        self.assertEqual(get_verdict(33)["label"], "Unlikely")
+        self.assertEqual(get_verdict(49)["label"], "More weak than strong")
+        self.assertEqual(get_verdict(33)["label"], "More weak than strong")
 
     def test_no_pass(self):
-        self.assertEqual(get_verdict(32)["label"], "No Pass")
-        self.assertEqual(get_verdict(0)["label"], "No Pass")
+        self.assertEqual(get_verdict(32)["label"], "Mostly weak ratings")
+        self.assertEqual(get_verdict(0)["label"], "Mostly weak ratings")
 
     def test_boundary_83(self):
         """83% should be Strong Pass, 82% should be Likely Pass."""
-        self.assertEqual(get_verdict(83)["label"], "Strong Pass")
-        self.assertEqual(get_verdict(82)["label"], "Likely Pass")
+        self.assertEqual(get_verdict(83)["label"], "Mostly strong ratings")
+        self.assertEqual(get_verdict(82)["label"], "More strong than weak")
 
     def test_boundary_67(self):
-        self.assertEqual(get_verdict(67)["label"], "Likely Pass")
-        self.assertEqual(get_verdict(66)["label"], "Borderline")
+        self.assertEqual(get_verdict(67)["label"], "More strong than weak")
+        self.assertEqual(get_verdict(66)["label"], "Mixed ratings")
 
 
 class TestProbeRecommendations(unittest.TestCase):
@@ -395,21 +410,21 @@ class TestCandidateProfiles(unittest.TestCase):
 
     def test_strong_candidate(self):
         result = calculate_score(STRONG_CANDIDATE["answers"])
-        self.assertEqual(result["verdict"], "Strong Pass")
+        self.assertEqual(result["verdict"], "Mostly strong ratings")
         self.assertEqual(result["percentage"], 100)
         self.assertEqual(len(result["concerns"]), 0)
         self.assertEqual(len(result["strengths"]), 6)
 
     def test_weak_candidate(self):
         result = calculate_score(WEAK_CANDIDATE["answers"])
-        self.assertEqual(result["verdict"], "No Pass")
+        self.assertEqual(result["verdict"], "Mostly weak ratings")
         self.assertEqual(result["percentage"], 0)
         self.assertEqual(len(result["concerns"]), 6)
         self.assertEqual(len(result["strengths"]), 0)
 
     def test_neutral_candidate_is_borderline(self):
         result = calculate_score(NEUTRAL_CANDIDATE["answers"])
-        self.assertEqual(result["verdict"], "Borderline")
+        self.assertEqual(result["verdict"], "Mixed ratings")
 
     def test_ai_only_candidate(self):
         result = calculate_score(AI_ONLY_CANDIDATE["answers"])
@@ -463,7 +478,7 @@ class TestCandidateProfiles(unittest.TestCase):
         result = calculate_score(BORDERLINE_PASS["answers"])
         self.assertEqual(result["total"], 24)
         self.assertEqual(result["percentage"], 67)
-        self.assertEqual(result["verdict"], "Likely Pass")
+        self.assertEqual(result["verdict"], "More strong than weak")
 
 
 class TestStrengthsAndConcerns(unittest.TestCase):

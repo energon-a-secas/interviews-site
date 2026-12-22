@@ -66,10 +66,10 @@
     },
     "featureList": [
       "Behavioral assessment questions grouped by category",
-      "Real-time scoring with pass probability percentage",
+      "Scorecard total once every question is rated, with room for the evidence behind it",
       "Core Five piece profile: auto-detect candidate archetype",
       "Optional probe questions for deeper investigation",
-      "Anti-cheat observations to flag AI-assisted or coached answers",
+      "Unscored observations that suggest follow-up questions",
       "Downloadable internal review report (Markdown)",
       "Downloadable candidate feedback report (Markdown)"
     ],
@@ -151,7 +151,7 @@
 
       <!-- Communication & Clarity -->
       <div class="card">
-        <h2 class="section-title">Communication & Clarity <span class="category-badge" id="badge-comm">3/6</span></h2>
+        <h2 class="section-title">Communication & Clarity <span class="category-badge" id="badge-comm">Not rated</span></h2>
 
         <div class="control-group">
           <div class="control-header">
@@ -161,7 +161,7 @@
           <p class="control-description">Ability to articulate ideas, experiences, and technical concepts</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="comm-1-a" name="comm-1" value="2"><label for="comm-1-a">Clearly</label></div>
-            <div class="radio-option"><input type="radio" id="comm-1-b" name="comm-1" value="1" checked><label for="comm-1-b">Somewhat</label></div>
+            <div class="radio-option"><input type="radio" id="comm-1-b" name="comm-1" value="1"><label for="comm-1-b">Somewhat</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="comm-1-c" name="comm-1" value="0"><label for="comm-1-c">Barely</label></div>
           </div>
         </div>
@@ -174,7 +174,7 @@
           <p class="control-description">Logical flow when presenting ideas or answering questions</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="comm-2-a" name="comm-2" value="2"><label for="comm-2-a">Well</label></div>
-            <div class="radio-option"><input type="radio" id="comm-2-b" name="comm-2" value="1" checked><label for="comm-2-b">Partially</label></div>
+            <div class="radio-option"><input type="radio" id="comm-2-b" name="comm-2" value="1"><label for="comm-2-b">Partially</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="comm-2-c" name="comm-2" value="0"><label for="comm-2-c">Poorly</label></div>
           </div>
         </div>
@@ -187,15 +187,20 @@
           <p class="control-description">Reads the room and adjusts communication style accordingly</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="comm-3-a" name="comm-3" value="2"><label for="comm-3-a">Naturally</label></div>
-            <div class="radio-option"><input type="radio" id="comm-3-b" name="comm-3" value="1" checked><label for="comm-3-b">With effort</label></div>
+            <div class="radio-option"><input type="radio" id="comm-3-b" name="comm-3" value="1"><label for="comm-3-b">With effort</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="comm-3-c" name="comm-3" value="0"><label for="comm-3-c">Rigid</label></div>
           </div>
+        </div>
+
+        <div class="evidence-group">
+          <label class="control-label" for="evidence-comm">What did you see or hear?</label>
+          <textarea id="evidence-comm" class="notes-textarea evidence-textarea" placeholder="A quote or an example behind these ratings"></textarea>
         </div>
       </div>
 
       <!-- Story Consistency -->
       <div class="card">
-        <h2 class="section-title">Story Consistency <span class="category-badge" id="badge-story">3/6</span></h2>
+        <h2 class="section-title">Story Consistency <span class="category-badge" id="badge-story">Not rated</span></h2>
 
         <div class="control-group">
           <div class="control-header">
@@ -205,7 +210,7 @@
           <p class="control-description">Timeline, roles, and responsibilities stay coherent across the conversation</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="story-1-a" name="story-1" value="2"><label for="story-1-a">Consistent</label></div>
-            <div class="radio-option"><input type="radio" id="story-1-b" name="story-1" value="1" checked><label for="story-1-b">Minor gaps</label></div>
+            <div class="radio-option"><input type="radio" id="story-1-b" name="story-1" value="1"><label for="story-1-b">Minor gaps</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="story-1-c" name="story-1" value="0"><label for="story-1-c">Contradictory</label></div>
           </div>
         </div>
@@ -218,7 +223,7 @@
           <p class="control-description">Asking the same thing differently still produces a coherent answer</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="story-2-a" name="story-2" value="2"><label for="story-2-a">Solid</label></div>
-            <div class="radio-option"><input type="radio" id="story-2-b" name="story-2" value="1" checked><label for="story-2-b">Wavering</label></div>
+            <div class="radio-option"><input type="radio" id="story-2-b" name="story-2" value="1"><label for="story-2-b">Wavering</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="story-2-c" name="story-2" value="0"><label for="story-2-c">Falls apart</label></div>
           </div>
         </div>
@@ -231,15 +236,20 @@
           <p class="control-description">When asked for concrete details, they deliver without hesitation</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="story-3-a" name="story-3" value="2"><label for="story-3-a">Readily</label></div>
-            <div class="radio-option"><input type="radio" id="story-3-b" name="story-3" value="1" checked><label for="story-3-b">With effort</label></div>
+            <div class="radio-option"><input type="radio" id="story-3-b" name="story-3" value="1"><label for="story-3-b">With effort</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="story-3-c" name="story-3" value="0"><label for="story-3-c">Cannot</label></div>
           </div>
+        </div>
+
+        <div class="evidence-group">
+          <label class="control-label" for="evidence-story">What did you see or hear?</label>
+          <textarea id="evidence-story" class="notes-textarea evidence-textarea" placeholder="A quote or an example behind these ratings"></textarea>
         </div>
       </div>
 
       <!-- Technical Credibility -->
       <div class="card">
-        <h2 class="section-title">Technical Credibility <span class="category-badge" id="badge-tech">3/6</span></h2>
+        <h2 class="section-title">Technical Credibility <span class="category-badge" id="badge-tech">Not rated</span></h2>
 
         <div class="control-group">
           <div class="control-header">
@@ -249,7 +259,7 @@
           <p class="control-description">Claimed experience vs. actual depth when probed on specifics</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="tech-1-a" name="tech-1" value="2"><label for="tech-1-a">None</label></div>
-            <div class="radio-option"><input type="radio" id="tech-1-b" name="tech-1" value="1" checked><label for="tech-1-b">Some</label></div>
+            <div class="radio-option"><input type="radio" id="tech-1-b" name="tech-1" value="1"><label for="tech-1-b">Some</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="tech-1-c" name="tech-1" value="0"><label for="tech-1-c">Major</label></div>
           </div>
         </div>
@@ -262,7 +272,7 @@
           <p class="control-description">Can explain reasoning, trade-offs, and alternatives, not just what they did</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="tech-2-a" name="tech-2" value="2"><label for="tech-2-a">Deep</label></div>
-            <div class="radio-option"><input type="radio" id="tech-2-b" name="tech-2" value="1" checked><label for="tech-2-b">Surface</label></div>
+            <div class="radio-option"><input type="radio" id="tech-2-b" name="tech-2" value="1"><label for="tech-2-b">Surface</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="tech-2-c" name="tech-2" value="0"><label for="tech-2-c">None</label></div>
           </div>
         </div>
@@ -275,7 +285,7 @@
           <p class="control-description">When pushed past their prepared talking points, do they still have substance?</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="tech-3-a" name="tech-3" value="2"><label for="tech-3-a">Yes</label></div>
-            <div class="radio-option"><input type="radio" id="tech-3-b" name="tech-3" value="1" checked><label for="tech-3-b">Partially</label></div>
+            <div class="radio-option"><input type="radio" id="tech-3-b" name="tech-3" value="1"><label for="tech-3-b">Partially</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="tech-3-c" name="tech-3" value="0"><label for="tech-3-c">No</label></div>
           </div>
         </div>
@@ -292,7 +302,7 @@
               <p class="control-description">Determine if knowledge is from direct experience or observation</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="tp1-a" name="tech-p1" value="2"><label for="tp1-a">Hands-on</label></div>
-                <div class="radio-option"><input type="radio" id="tp1-b" name="tech-p1" value="1" checked><label for="tp1-b">Mixed</label></div>
+                <div class="radio-option"><input type="radio" id="tp1-b" name="tech-p1" value="1"><label for="tp1-b">Mixed</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="tp1-c" name="tech-p1" value="0"><label for="tp1-c">Observed</label></div>
               </div>
             </div>
@@ -304,17 +314,22 @@
               <p class="control-description">Ask for concrete details about tools, configs, or code they worked with</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="tp2-a" name="tech-p2" value="2"><label for="tp2-a">Detailed</label></div>
-                <div class="radio-option"><input type="radio" id="tp2-b" name="tech-p2" value="1" checked><label for="tp2-b">Vague</label></div>
+                <div class="radio-option"><input type="radio" id="tp2-b" name="tech-p2" value="1"><label for="tp2-b">Vague</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="tp2-c" name="tech-p2" value="0"><label for="tp2-c">Cannot</label></div>
               </div>
             </div>
           </div>
         </details>
+
+        <div class="evidence-group">
+          <label class="control-label" for="evidence-tech">What did you see or hear?</label>
+          <textarea id="evidence-tech" class="notes-textarea evidence-textarea" placeholder="A quote or an example behind these ratings"></textarea>
+        </div>
       </div>
 
       <!-- Ownership & Accountability -->
       <div class="card">
-        <h2 class="section-title">Ownership & Accountability <span class="category-badge" id="badge-own">3/6</span></h2>
+        <h2 class="section-title">Ownership & Accountability <span class="category-badge" id="badge-own">Not rated</span></h2>
 
         <div class="control-group">
           <div class="control-header">
@@ -324,7 +339,7 @@
           <p class="control-description">Can they clearly say "I did X" vs "the team did Y"?</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="own-1-a" name="own-1" value="2"><label for="own-1-a">Clearly</label></div>
-            <div class="radio-option"><input type="radio" id="own-1-b" name="own-1" value="1" checked><label for="own-1-b">Vaguely</label></div>
+            <div class="radio-option"><input type="radio" id="own-1-b" name="own-1" value="1"><label for="own-1-b">Vaguely</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="own-1-c" name="own-1" value="0"><label for="own-1-c">Claims all</label></div>
           </div>
         </div>
@@ -337,7 +352,7 @@
           <p class="control-description">When you ask follow-ups, does the story stay solid or start crumbling?</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="own-2-a" name="own-2" value="2"><label for="own-2-a">Holds up</label></div>
-            <div class="radio-option"><input type="radio" id="own-2-b" name="own-2" value="1" checked><label for="own-2-b">Partially</label></div>
+            <div class="radio-option"><input type="radio" id="own-2-b" name="own-2" value="1"><label for="own-2-b">Partially</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="own-2-c" name="own-2" value="0"><label for="own-2-c">Falls apart</label></div>
           </div>
         </div>
@@ -350,7 +365,7 @@
           <p class="control-description">Specific choices, trade-offs, and reasoning that were their own call</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="own-3-a" name="own-3" value="2"><label for="own-3-a">Detailed</label></div>
-            <div class="radio-option"><input type="radio" id="own-3-b" name="own-3" value="1" checked><label for="own-3-b">Vague</label></div>
+            <div class="radio-option"><input type="radio" id="own-3-b" name="own-3" value="1"><label for="own-3-b">Vague</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="own-3-c" name="own-3" value="0"><label for="own-3-c">Cannot</label></div>
           </div>
         </div>
@@ -367,17 +382,22 @@
               <p class="control-description">People sometimes absorb team stories as their own, probe for first-person details</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="op1-a" name="own-p1" value="2"><label for="op1-a">Their own</label></div>
-                <div class="radio-option"><input type="radio" id="op1-b" name="own-p1" value="1" checked><label for="op1-b">Shared</label></div>
+                <div class="radio-option"><input type="radio" id="op1-b" name="own-p1" value="1"><label for="op1-b">Shared</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="op1-c" name="own-p1" value="0"><label for="op1-c">Someone else's</label></div>
               </div>
             </div>
           </div>
         </details>
+
+        <div class="evidence-group">
+          <label class="control-label" for="evidence-own">What did you see or hear?</label>
+          <textarea id="evidence-own" class="notes-textarea evidence-textarea" placeholder="A quote or an example behind these ratings"></textarea>
+        </div>
       </div>
 
       <!-- Problem-Solving & Pressure -->
       <div class="card">
-        <h2 class="section-title">Problem-Solving & Pressure <span class="category-badge" id="badge-solve">3/6</span></h2>
+        <h2 class="section-title">Problem-Solving & Pressure <span class="category-badge" id="badge-solve">Not rated</span></h2>
 
         <div class="control-group">
           <div class="control-header">
@@ -387,7 +407,7 @@
           <p class="control-description">Do they acknowledge gaps honestly and try to reason through it?</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="solve-1-a" name="solve-1" value="2"><label for="solve-1-a">Reasons</label></div>
-            <div class="radio-option"><input type="radio" id="solve-1-b" name="solve-1" value="1" checked><label for="solve-1-b">Deflects</label></div>
+            <div class="radio-option"><input type="radio" id="solve-1-b" name="solve-1" value="1"><label for="solve-1-b">Deflects</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="solve-1-c" name="solve-1" value="0"><label for="solve-1-c">Freezes</label></div>
           </div>
         </div>
@@ -400,7 +420,7 @@
           <p class="control-description">Given a scenario or challenge, can they think on their feet?</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="solve-2-a" name="solve-2" value="2"><label for="solve-2-a">Strong</label></div>
-            <div class="radio-option"><input type="radio" id="solve-2-b" name="solve-2" value="1" checked><label for="solve-2-b">Moderate</label></div>
+            <div class="radio-option"><input type="radio" id="solve-2-b" name="solve-2" value="1"><label for="solve-2-b">Moderate</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="solve-2-c" name="solve-2" value="0"><label for="solve-2-c">Weak</label></div>
           </div>
         </div>
@@ -413,7 +433,7 @@
           <p class="control-description">When the interview gets challenging, do they lean in or check out?</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="solve-3-a" name="solve-3" value="2"><label for="solve-3-a">Engaged</label></div>
-            <div class="radio-option"><input type="radio" id="solve-3-b" name="solve-3" value="1" checked><label for="solve-3-b">Fading</label></div>
+            <div class="radio-option"><input type="radio" id="solve-3-b" name="solve-3" value="1"><label for="solve-3-b">Fading</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="solve-3-c" name="solve-3" value="0"><label for="solve-3-c">Checked out</label></div>
           </div>
         </div>
@@ -431,7 +451,7 @@
               <p class="control-description">Present a trade-off between two valid approaches and see if they reason through it or freeze</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="sp1-a" name="solve-p1" value="2"><label for="sp1-a">Reasons well</label></div>
-                <div class="radio-option"><input type="radio" id="sp1-b" name="solve-p1" value="1" checked><label for="sp1-b">Partial</label></div>
+                <div class="radio-option"><input type="radio" id="sp1-b" name="solve-p1" value="1"><label for="sp1-b">Partial</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="sp1-c" name="solve-p1" value="0"><label for="sp1-c">Cannot</label></div>
               </div>
             </div>
@@ -444,7 +464,7 @@
               <p class="control-description">Change a variable in their own story and see if they can predict the consequences</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="sp2-a" name="solve-p2" value="2"><label for="sp2-a">Predicts it</label></div>
-                <div class="radio-option"><input type="radio" id="sp2-b" name="solve-p2" value="1" checked><label for="sp2-b">Guesses</label></div>
+                <div class="radio-option"><input type="radio" id="sp2-b" name="solve-p2" value="1"><label for="sp2-b">Guesses</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="sp2-c" name="solve-p2" value="0"><label for="sp2-c">No idea</label></div>
               </div>
             </div>
@@ -457,7 +477,7 @@
               <p class="control-description">Someone who really understands a tool knows its limits, not just its strengths</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="sp3-a" name="solve-p3" value="2"><label for="sp3-a">Knows limits</label></div>
-                <div class="radio-option"><input type="radio" id="sp3-b" name="solve-p3" value="1" checked><label for="sp3-b">Vague sense</label></div>
+                <div class="radio-option"><input type="radio" id="sp3-b" name="solve-p3" value="1"><label for="sp3-b">Vague sense</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="sp3-c" name="solve-p3" value="0"><label for="sp3-c">Blindly applies</label></div>
               </div>
             </div>
@@ -470,7 +490,7 @@
               <p class="control-description">Propose something unnecessarily complex and see if they push back or blindly agree</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="sp4-a" name="solve-p4" value="2"><label for="sp4-a">Simplifies</label></div>
-                <div class="radio-option"><input type="radio" id="sp4-b" name="solve-p4" value="1" checked><label for="sp4-b">Hesitates</label></div>
+                <div class="radio-option"><input type="radio" id="sp4-b" name="solve-p4" value="1"><label for="sp4-b">Hesitates</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="sp4-c" name="solve-p4" value="0"><label for="sp4-c">Agrees blindly</label></div>
               </div>
             </div>
@@ -483,17 +503,22 @@
               <p class="control-description">Describe a broken scenario and see if they have a systematic approach or just guess</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="sp5-a" name="solve-p5" value="2"><label for="sp5-a">Systematic</label></div>
-                <div class="radio-option"><input type="radio" id="sp5-b" name="solve-p5" value="1" checked><label for="sp5-b">Ad hoc</label></div>
+                <div class="radio-option"><input type="radio" id="sp5-b" name="solve-p5" value="1"><label for="sp5-b">Ad hoc</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="sp5-c" name="solve-p5" value="0"><label for="sp5-c">Lost</label></div>
               </div>
             </div>
           </div>
         </details>
+
+        <div class="evidence-group">
+          <label class="control-label" for="evidence-solve">What did you see or hear?</label>
+          <textarea id="evidence-solve" class="notes-textarea evidence-textarea" placeholder="A quote or an example behind these ratings"></textarea>
+        </div>
       </div>
 
       <!-- The Vibe -->
       <div class="card">
-        <h2 class="section-title">The Vibe <span class="category-badge" id="badge-vibe">3/6</span></h2>
+        <h2 class="section-title">The Vibe <span class="category-badge" id="badge-vibe">Not rated</span></h2>
 
         <div class="control-group">
           <div class="control-header">
@@ -503,7 +528,7 @@
           <p class="control-description">The gut check, personality, energy, and how they'd fit the team</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="vibe-1-a" name="vibe-1" value="2"><label for="vibe-1-a">Definitely</label></div>
-            <div class="radio-option"><input type="radio" id="vibe-1-b" name="vibe-1" value="1" checked><label for="vibe-1-b">Maybe</label></div>
+            <div class="radio-option"><input type="radio" id="vibe-1-b" name="vibe-1" value="1"><label for="vibe-1-b">Maybe</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="vibe-1-c" name="vibe-1" value="0"><label for="vibe-1-c">No</label></div>
           </div>
         </div>
@@ -516,7 +541,7 @@
           <p class="control-description">Curiosity about the team, the work, and the challenges ahead</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="vibe-2-a" name="vibe-2" value="2"><label for="vibe-2-a">Very</label></div>
-            <div class="radio-option"><input type="radio" id="vibe-2-b" name="vibe-2" value="1" checked><label for="vibe-2-b">Somewhat</label></div>
+            <div class="radio-option"><input type="radio" id="vibe-2-b" name="vibe-2" value="1"><label for="vibe-2-b">Somewhat</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="vibe-2-c" name="vibe-2" value="0"><label for="vibe-2-c">Not really</label></div>
           </div>
         </div>
@@ -529,21 +554,26 @@
           <p class="control-description">Confident and timely answers vs. long pauses or rambling</p>
           <div class="radio-group">
             <div class="radio-option opt-good"><input type="radio" id="vibe-3-a" name="vibe-3" value="2"><label for="vibe-3-a">Good pace</label></div>
-            <div class="radio-option"><input type="radio" id="vibe-3-b" name="vibe-3" value="1" checked><label for="vibe-3-b">Slow</label></div>
+            <div class="radio-option"><input type="radio" id="vibe-3-b" name="vibe-3" value="1"><label for="vibe-3-b">Slow</label></div>
             <div class="radio-option opt-bad"><input type="radio" id="vibe-3-c" name="vibe-3" value="0"><label for="vibe-3-c">Very slow</label></div>
           </div>
         </div>
+
+        <div class="evidence-group">
+          <label class="control-label" for="evidence-vibe">What did you see or hear?</label>
+          <textarea id="evidence-vibe" class="notes-textarea evidence-textarea" placeholder="A quote or an example behind these ratings"></textarea>
+        </div>
       </div>
 
-      <!-- Anti-Cheat Observations -->
+      <!-- Follow-up observations (ids keep the older cheat- prefix: saved sessions use it) -->
       <div class="card">
-        <h2 class="section-title">Anti-Cheat Observations</h2>
-        <p class="control-description">Behavioral tells that may indicate AI-assisted or coached answers. These are not scored; use them to guide follow-up questions and the internal report.</p>
+        <h2 class="section-title">Follow-up Observations</h2>
+        <p class="control-description">Moments worth another question. They are not scored, and they cannot show that someone used AI or was coached: nerves, a second language, disability, or a bad connection look the same.</p>
 
         <details class="probe-dropdown" id="cheat-probes">
-          <summary class="probe-toggle">AI / Coaching Tells <span class="probe-tag" id="cheat-probe-tag">(Optional)</span></summary>
+          <summary class="probe-toggle">Observations <span class="probe-tag" id="cheat-probe-tag">(Optional)</span></summary>
           <div class="probe-content">
-            <p class="probe-hint">Check tells as you observe them during the interview. A single tell means little; look for clusters.</p>
+            <p class="probe-hint">Record only what you noticed, then ask a follow-up and write down the answer.</p>
 
             <div class="control-group">
               <div class="control-header">
@@ -553,7 +583,7 @@
               <p class="control-description">Unnatural silence followed by a polished, verbose response</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="cheat-pace-a" name="cheat-pace" value="2"><label for="cheat-pace-a">Consistent</label></div>
-                <div class="radio-option"><input type="radio" id="cheat-pace-b" name="cheat-pace" value="1" checked><label for="cheat-pace-b">Slight lag</label></div>
+                <div class="radio-option"><input type="radio" id="cheat-pace-b" name="cheat-pace" value="1"><label for="cheat-pace-b">Slight lag</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="cheat-pace-c" name="cheat-pace" value="0"><label for="cheat-pace-c">Sudden shift</label></div>
               </div>
             </div>
@@ -566,7 +596,7 @@
               <p class="control-description">Polished structure without personal texture or specifics</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="cheat-template-a" name="cheat-template" value="2"><label for="cheat-template-a">Specific</label></div>
-                <div class="radio-option"><input type="radio" id="cheat-template-b" name="cheat-template" value="1" checked><label for="cheat-template-b">Some</label></div>
+                <div class="radio-option"><input type="radio" id="cheat-template-b" name="cheat-template" value="1"><label for="cheat-template-b">Some</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="cheat-template-c" name="cheat-template" value="0"><label for="cheat-template-c">Generic</label></div>
               </div>
             </div>
@@ -579,7 +609,7 @@
               <p class="control-description">Casual answers that suddenly turn formal or verbose</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="cheat-tone-a" name="cheat-tone" value="2"><label for="cheat-tone-a">Consistent</label></div>
-                <div class="radio-option"><input type="radio" id="cheat-tone-b" name="cheat-tone" value="1" checked><label for="cheat-tone-b">Occasional</label></div>
+                <div class="radio-option"><input type="radio" id="cheat-tone-b" name="cheat-tone" value="1"><label for="cheat-tone-b">Occasional</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="cheat-tone-c" name="cheat-tone" value="0"><label for="cheat-tone-c">Mismatch</label></div>
               </div>
             </div>
@@ -592,7 +622,7 @@
               <p class="control-description">Second-screen glances, typing, or mouse clicks before answering</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="cheat-device-a" name="cheat-device" value="2"><label for="cheat-device-a">Engaged</label></div>
-                <div class="radio-option"><input type="radio" id="cheat-device-b" name="cheat-device" value="1" checked><label for="cheat-device-b">Briefly</label></div>
+                <div class="radio-option"><input type="radio" id="cheat-device-b" name="cheat-device" value="1"><label for="cheat-device-b">Briefly</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="cheat-device-c" name="cheat-device" value="0"><label for="cheat-device-c">Sustained</label></div>
               </div>
             </div>
@@ -605,7 +635,7 @@
               <p class="control-description">Rehearsed answers break when the conversation pivots</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="cheat-offtopic-a" name="cheat-offtopic" value="2"><label for="cheat-offtopic-a">Handles it</label></div>
-                <div class="radio-option"><input type="radio" id="cheat-offtopic-b" name="cheat-offtopic" value="1" checked><label for="cheat-offtopic-b">Hesitates</label></div>
+                <div class="radio-option"><input type="radio" id="cheat-offtopic-b" name="cheat-offtopic" value="1"><label for="cheat-offtopic-b">Hesitates</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="cheat-offtopic-c" name="cheat-offtopic" value="0"><label for="cheat-offtopic-c">Falls apart</label></div>
               </div>
             </div>
@@ -615,19 +645,19 @@
                 <label class="control-label">Repeats question wording back verbatim before answering?</label>
                 <button class="help-trigger" onclick="showHelp('cheat-echo')" type="button" aria-label="Show guidance">?</button>
               </div>
-              <p class="control-description">Echoing the prompt can be a sign of reading generated text</p>
+              <p class="control-description">Starts by restating the question, even a simple one</p>
               <div class="radio-group">
                 <div class="radio-option opt-good"><input type="radio" id="cheat-echo-a" name="cheat-echo" value="2"><label for="cheat-echo-a">No</label></div>
-                <div class="radio-option"><input type="radio" id="cheat-echo-b" name="cheat-echo" value="1" checked><label for="cheat-echo-b">Sometimes</label></div>
+                <div class="radio-option"><input type="radio" id="cheat-echo-b" name="cheat-echo" value="1"><label for="cheat-echo-b">Sometimes</label></div>
                 <div class="radio-option opt-bad"><input type="radio" id="cheat-echo-c" name="cheat-echo" value="0"><label for="cheat-echo-c">Often</label></div>
               </div>
             </div>
 
             <div class="control-group">
-              <label class="control-label" for="cheat-notes">Anti-cheat notes</label>
-              <p class="control-description">Optional free-form notes: timing oddities, specific tells, follow-up questions tried, etc.</p>
+              <label class="control-label" for="cheat-notes">Observation notes</label>
+              <p class="control-description">Optional: what you noticed, the follow-up you asked, and what they said</p>
               <button class="timestamp-btn" data-target="cheat-notes" type="button">Insert timestamp</button>
-              <textarea id="cheat-notes" class="notes-textarea" placeholder="e.g., paused for 8s then gave a polished 90s monologue..."></textarea>
+              <textarea id="cheat-notes" class="notes-textarea" placeholder="e.g., asked for a shorter version of the outage story; they gave one"></textarea>
             </div>
           </div>
         </details>
@@ -664,7 +694,7 @@
             <span class="piece-tile-pct" id="pct-pawn">-</span>
           </button>
         </div>
-        <div class="piece-detail" id="piece-detail">
+        <div class="piece-detail" id="piece-detail" hidden>
           <div class="piece-detail-header">
             <span class="piece-detail-icon" id="piece-detail-icon">&#9819;</span>
             <span class="piece-detail-name" id="piece-detail-name">Queen</span>
@@ -673,7 +703,7 @@
           <p class="piece-detail-desc" id="piece-detail-desc"></p>
           <div class="piece-dims" id="piece-dims"></div>
         </div>
-        <div class="piece-auto-label" id="piece-auto-label">Auto-detected from scores</div>
+        <div class="piece-auto-label" id="piece-auto-label">Appears once all 18 questions are rated, or pick one yourself</div>
       </div>
 
       <!-- Notes -->
@@ -691,25 +721,26 @@
     <!-- Sidebar -->
     <aside class="score-sidebar" aria-label="Score summary">
       <div class="score-card" id="score-card">
-        <div class="score-label">Pass Probability</div>
-        <div class="score-value" id="score-pct">50<span>%</span></div>
-        <div class="verdict-label" id="verdict-label">Borderline</div>
+        <h2 class="score-label">Your ratings</h2>
+        <div class="score-value" id="score-value">0<span>/18 rated</span></div>
+        <div class="verdict-label" id="verdict-label" role="status">Not assessed</div>
+        <p class="score-hint" id="score-hint">A result appears once you have rated all 18 questions.</p>
+        <p class="score-hint score-hint--warn" id="legacy-note" hidden>This session was saved before unrated questions were tracked, so some middle ratings may be defaults nobody chose. Check them before using this result.</p>
         <div class="breakdown-section">
-          <div class="breakdown-item"><span class="breakdown-label">Comm.</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-comm" style="width:50%"></div></div><span class="breakdown-val" id="val-comm">3/6</span></div>
-          <div class="breakdown-item"><span class="breakdown-label">Story</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-story" style="width:50%"></div></div><span class="breakdown-val" id="val-story">3/6</span></div>
-          <div class="breakdown-item"><span class="breakdown-label">Technical</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-tech" style="width:50%"></div></div><span class="breakdown-val" id="val-tech">3/6</span></div>
-          <div class="breakdown-item"><span class="breakdown-label">Ownership</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-own" style="width:50%"></div></div><span class="breakdown-val" id="val-own">3/6</span></div>
-          <div class="breakdown-item"><span class="breakdown-label">Problem</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-solve" style="width:50%"></div></div><span class="breakdown-val" id="val-solve">3/6</span></div>
-          <div class="breakdown-item"><span class="breakdown-label">Vibe</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-vibe" style="width:50%"></div></div><span class="breakdown-val" id="val-vibe">3/6</span></div>
-          <div class="score-total">Total: <strong><span id="score-total">18</span>/36</strong></div>
+          <div class="breakdown-item"><span class="breakdown-label">Comm.</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-comm" style="width:0"></div></div><span class="breakdown-val" id="val-comm">-</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Story</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-story" style="width:0"></div></div><span class="breakdown-val" id="val-story">-</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Technical</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-tech" style="width:0"></div></div><span class="breakdown-val" id="val-tech">-</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Ownership</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-own" style="width:0"></div></div><span class="breakdown-val" id="val-own">-</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Problem</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-solve" style="width:0"></div></div><span class="breakdown-val" id="val-solve">-</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Vibe</span><div class="breakdown-bar"><div class="breakdown-fill" id="bar-vibe" style="width:0"></div></div><span class="breakdown-val" id="val-vibe">-</span></div>
           <div class="piece-indicator">
-            <span class="piece-indicator-icon" id="sidebar-piece-icon">&#9819;</span>
-            <span class="piece-indicator-text" id="sidebar-piece-name">Queen (67%)</span>
+            <span class="piece-indicator-icon" id="sidebar-piece-icon" aria-hidden="true"></span>
+            <span class="piece-indicator-text" id="sidebar-piece-name">No archetype yet</span>
           </div>
-          <div class="cheat-indicator" id="cheat-indicator" title="Click to jump to anti-cheat observations" onclick="document.getElementById('cheat-probes').scrollIntoView({behavior:'smooth'}); document.getElementById('cheat-probes').open = true;">
-            <span class="cheat-indicator-label">AI-assist risk:</span>
-            <span class="cheat-indicator-value" id="cheat-risk-label">Low</span>
-          </div>
+          <button type="button" class="cheat-indicator" id="cheat-indicator" onclick="document.getElementById('cheat-probes').open = true; document.getElementById('cheat-probes').scrollIntoView();">
+            <span class="cheat-indicator-label">Observations:</span>
+            <span class="cheat-indicator-value" id="observation-label">none recorded</span>
+          </button>
         </div>
 
         <div class="timer-section" id="timer-section">
@@ -723,9 +754,10 @@
 
         <div class="sidebar-buttons">
           <button class="download-btn download-btn-primary" onclick="downloadInternal()">Download Internal Review</button>
-          <button class="download-btn download-btn-secondary" onclick="downloadFeedback()">Download Candidate Feedback</button>
+          <button class="download-btn download-btn-secondary" id="feedback-btn" onclick="downloadFeedback()" disabled>Download Candidate Feedback</button>
           <button class="download-btn download-btn-secondary" onclick="window.print()">Print Report</button>
         </div>
+        <p class="score-hint">Candidate feedback unlocks when every question is rated. Read and edit it before you send it. A person makes the hiring decision, not this page.</p>
         <button class="reset-button" onclick="resetAssessment()">Reset Assessment</button>
       </div>
     </aside>

@@ -40,8 +40,9 @@ Based on practical experience from conducting and preparing people for technical
 
 - 18 base questions across 6 categories, each scored 0-1-2
 - 8 optional probe questions that dig deeper into Technical, Ownership, and Problem-Solving concerns
-- 6 anti-cheat observations to flag AI-assisted or coached answers
-- A pass probability percentage with verdict (Strong Pass / Likely Pass / Borderline / Unlikely / No Pass)
+- 6 optional observations that suggest follow-up questions, never scored
+- Nothing is rated for you: the total appears once all 18 questions have a rating
+- Room to write down the evidence behind each category
 - Candidate sessions saved in `localStorage` with export/import
 - Side-by-side candidate comparison page
 - Role selector (IC / Tech Lead / Engineering Manager) for role-aware reports
@@ -151,15 +152,16 @@ The tool auto-detects the best-matching piece from scores. Interviewers can over
 
 - **Max score:** 36 (18 questions x 2 points each)
 - **Probe questions** are tracked separately and appear in reports but don't affect the main score
-- **Pass probability** = (score / 36) x 100%
+- An unrated question is unrated, not a middle score. Until all 18 are rated the page says "Not assessed" or "In progress"
+- The total adds up one interviewer's ratings. It is not a probability of passing and has not been validated against job performance
 
-| Score Range | Percentage | Verdict | Recommendation |
-|-------------|------------|---------|----------------|
-| 30-36 | 83-100% | Strong Pass | Proceed to client interview |
-| 24-29 | 67-82% | Likely Pass | Proceed with targeted prep |
-| 18-23 | 50-66% | Borderline | Hold for further evaluation |
-| 12-17 | 33-49% | Unlikely | Do not proceed at this time |
-| 0-11 | 0-32% | No Pass | Do not proceed |
+| Total | Band |
+|-------|------|
+| 30-36 | Mostly strong ratings |
+| 24-29 | More strong than weak |
+| 18-23 | Mixed ratings |
+| 12-17 | More weak than strong |
+| 0-11 | Mostly weak ratings |
 
 ## Reports
 
@@ -170,28 +172,22 @@ Two markdown files are generated:
 - Probe findings (if probes were used)
 - Auto-generated strengths and concerns
 - Category-specific action items for weak areas
-- Overall recommendation based on verdict
+- What is still unrated or has no written evidence, and a blank space for the decision a person makes
 - Interviewer notes
 
 ### Candidate Feedback
 - Diplomatic overall impression
 - Strengths highlighted
 - Areas for growth with specific, actionable suggestions
-- Suggested next steps based on performance level
+- Suggested next steps
+- Available once every question is rated; edit it before sending
 - Professional and encouraging tone
 
-## Anti-Cheat Observations
+## Follow-up Observations
 
-A collapsed **AI / Coaching Tells** section helps interviewers record behavioral signals that may indicate AI-assisted or coached answers during the interview:
+A collapsed section for moments worth another question: a long pause before a fluent answer, an answer without personal detail, a change of tone, looking away, difficulty with a change of angle, or repeating the question.
 
-- Long pause → suddenly fluent / expert answer
-- Generic STAR or blog-post templates
-- Tone or vocabulary shifts mid-interview
-- Looking away from camera / typing before answering
-- Struggling with off-topic or curveball follow-ups
-- Echoing question wording back verbatim
-
-These observations are **not scored** and do not affect the pass probability. They appear only in the internal review report, along with an AI-assist risk indicator (Low / Medium / High) based on clusters of red flags.
+They are **not scored**, produce no risk level, and appear only in the internal review as a list. They cannot show that someone used AI or was coached: nerves, a second language, disability, or a bad connection look the same.
 
 See [`docs/anti-cheat-scenarios.md`](docs/anti-cheat-scenarios.md) for concrete interview scenarios and follow-up probes.
 
@@ -213,8 +209,8 @@ flowchart TB
 
     subgraph App["ES Modules + localStorage"]
         HTML --> app["app.js\nEntry point"]
-        app --> data["data.js\n18 questions, 8 probes, 6 anti-cheat tells, roles, piece profiles, verdict thresholds"]
-        app --> scoring["scoring.js\nPass probability + Core Five matching"]
+        app --> data["data.js\n18 questions, 8 probes, 6 observations, roles, piece profiles, rating bands"]
+        app --> scoring["scoring.js\nRating totals + Core Five matching"]
         app --> reports["reports.js\nMarkdown report generation"]
         app --> events["events.js\nScoring, piece selection, reset, sessions UI"]
         app --> keyboard["keyboard.js\n1/2/3 and ? shortcuts"]
@@ -239,7 +235,7 @@ interviews-site/
 └── js/
     ├── app.js       # Entry point
     ├── compare.js   # Candidate comparison rendering
-    ├── data.js      # 18 questions, 8 probes, 6 anti-cheat tells, roles, piece profiles, verdict thresholds
+    ├── data.js      # 18 questions, 8 probes, 6 observations, roles, piece profiles, rating bands
     ├── events.js    # Score inputs, piece selection, reset, sessions UI
     ├── keyboard.js  # 1/2/3 rating and ? help shortcuts
     ├── reports.js   # Internal review + candidate feedback markdown generation

@@ -1,148 +1,116 @@
 import { CATEGORIES, QUESTION_TEXT, SUGGESTIONS, DIMENSION_ORDER, DIM_TO_CAT, PIECE_PROFILES, CHEAT_NAMES, ROLES } from './data.js';
 import { state } from './state.js';
-import { getCandidateName, today, getVal, getLabel, getCatScore, getVerdict, getCheatRisk } from './utils.js';
-import { calculatePieceMatches, getBestPiece } from './scoring.js';
+import { getCandidateName, today, getVal, getLabel, readScores } from './utils.js';
+import { calculateMetrics, statusLabel } from './scoring.js';
+import { readEvidence } from './session.js';
+
+const PROBES = {
+  tech: [['tech-p1', 'Hands-on exposure'], ['tech-p2', 'Implementation detail']],
+  own: [['own-p1', 'Direct experience']],
+  solve: [
+    ['solve-p1', 'Design trade-offs'], ['solve-p2', 'Constraint changes'],
+    ['solve-p3', 'Pattern limitations'], ['solve-p4', 'Simplification'],
+    ['solve-p5', 'Unfamiliar debugging']
+  ]
+};
+
+const outOf = (value, max) => value === null ? 'not rated' : `${value}/${max}`;
+const quote = text => text.trim().split('\n').map(line => '> ' + line).join('\n');
+const rule = '---\n\n';
 
 export function generateInternalReport() {
-  const name = getCandidateName();
-  const notes = document.getElementById('notes').value.trim();
-  let total = 0;
-  for (const k in CATEGORIES) total += getCatScore(k, CATEGORIES);
-  const pct = Math.round((total / 36) * 100);
-  const verdict = getVerdict(pct);
-
-  const roleKey = document.getElementById('role-select') ? document.getElementById('role-select').value : 'individual-contributor';
-  const role = ROLES[roleKey] || ROLES['individual-contributor'];
+  const m = calculateMetrics(readScores(), state.selectedPiece);
+  const evidence = readEvidence();
+  const field = id => document.getElementById(id).value.trim();
+  const role = ROLES[field('role-select')] || ROLES['individual-contributor'];
+  const secs = window.__timerElapsed || 0;
+  const duration = secs > 0 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : 'not timed';
+  const keys = Object.keys(CATEGORIES);
 
   let md = '# Interview Assessment: Internal Review\n\n';
-  const duration = window.__timerElapsed || 0;
-  const durationText = duration > 0 ? `${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')}` : 'not timed';
+  md += `**Candidate:** ${getCandidateName()}  \n**Role:** ${role.label}  \n**Date:** ${today()}  \n**Interview duration:** ${duration}  \n\n`;
+  md += rule + '## Rating Summary\n\n| Item | Value |\n|------|-------|\n';
+  md += `| **Questions rated** | ${m.ratedCount} of ${m.questionCount} |\n`;
+  md += `| **Total** | ${m.complete ? m.total + '/36' : 'not calculated until every question is rated'} |\n`;
+  md += `| **Ratings overall** | ${statusLabel(m)} |\n\n`;
+  md += '*The total adds up one interviewer\'s ratings. It is not a probability of passing and it has not been validated against job performance.*\n\n';
+  if (state.legacyDefaults) {
+    md += '*This session was saved before unrated questions were tracked. Some middle ratings may be defaults nobody chose.*\n\n';
+  }
 
-  md += '**Candidate:** ' + name + '  \n';
-  md += '**Role:** ' + role.label + '  \n';
-  md += '**Date:** ' + today() + '  \n';
-  md += '**Interview duration:** ' + durationText + '  \n\n';
-  md += '---\n\n## Result Summary\n\n';
-  md += '| Metric | Value |\n|--------|-------|\n';
-  md += '| **Score** | ' + total + '/36 (' + pct + '%) |\n';
-  md += '| **Verdict** | ' + verdict.label + ' |\n';
-  md += '| **Pass Probability** | ' + pct + '% |\n\n';
-  md += '---\n\n## Detailed Assessment\n\n';
-
-  for (const key in CATEGORIES) {
+  md += rule + '## Ratings and Evidence\n\n';
+  keys.forEach(key => {
     const cat = CATEGORIES[key];
-    const catScore = getCatScore(key, CATEGORIES);
-    md += '### ' + cat.name + ', ' + catScore + '/6\n\n';
-    md += '| Question | Rating | Score |\n|----------|--------|-------|\n';
-    cat.questions.forEach(q => {
-      md += '| ' + QUESTION_TEXT[q] + ' | ' + getLabel(q) + ' | ' + getVal(q) + '/2 |\n';
+    md += `### ${cat.name}, ${outOf(m.catScores[key], 6)}\n\n| Question | Rating | Score |\n|----------|--------|-------|\n`;
+    cat.questions.forEach(q => { md += `| ${QUESTION_TEXT[q]} | ${getLabel(q)} | ${outOf(getVal(q), 2)} |\n`; });
+    md += '\n**Evidence:** ' + (evidence[key].trim() ? '\n\n' + quote(evidence[key]) : 'none written down') + '\n\n';
+    if (PROBES[key] && document.getElementById(key + '-probes').open) {
+      md += '> **Probe Findings:**  \n';
+      PROBES[key].forEach(([q, label]) => { md += `> - ${label}: **${getLabel(q)}** (${outOf(getVal(q), 2)})  \n`; });
+      md += '\n';
+    }
+  });
+
+  md += rule + '## Piece Profile\n\n';
+  if (m.active) {
+    const p = PIECE_PROFILES[m.active];
+    const match = piece => m.matches ? ` (${m.matches[piece]}% match)` : '';
+    md += `**${state.selectedPiece ? 'Chosen' : 'Closest'} Piece:** ${p.icon} ${p.name}${match(m.active)}  \n`;
+    if (m.best && m.best !== m.active) md += `**Closest to the ratings:** ${PIECE_PROFILES[m.best].name}${match(m.best)}  \n`;
+    md += `\n${p.desc}\n\n| Dimension | Category | Score | Expected |\n|-----------|----------|-------|----------|\n`;
+    DIMENSION_ORDER.forEach(dim => {
+      const cat = DIM_TO_CAT[dim];
+      md += `| ${dim} | ${CATEGORIES[cat].short} | ${outOf(m.catScores[cat], 6)} | ${p.dims[dim].charAt(0).toUpperCase() + p.dims[dim].slice(1)} |\n`;
     });
     md += '\n';
-    if (key === 'tech' && document.getElementById('tech-probes').open) {
-      md += '> **Probe Findings:**  \n';
-      md += '> - Hands-on exposure: **' + getLabel('tech-p1') + '** (' + getVal('tech-p1') + '/2)  \n';
-      md += '> - Implementation detail: **' + getLabel('tech-p2') + '** (' + getVal('tech-p2') + '/2)  \n\n';
-    }
-    if (key === 'own' && document.getElementById('own-probes').open) {
-      md += '> **Probe Findings:**  \n';
-      md += '> - Direct experience: **' + getLabel('own-p1') + '** (' + getVal('own-p1') + '/2)  \n\n';
-    }
-    if (key === 'solve' && document.getElementById('solve-probes').open) {
-      md += '> **Probe Findings:**  \n';
-      md += '> - Design trade-offs: **' + getLabel('solve-p1') + '** (' + getVal('solve-p1') + '/2)  \n';
-      md += '> - Constraint changes: **' + getLabel('solve-p2') + '** (' + getVal('solve-p2') + '/2)  \n';
-      md += '> - Pattern limitations: **' + getLabel('solve-p3') + '** (' + getVal('solve-p3') + '/2)  \n';
-      md += '> - Simplification: **' + getLabel('solve-p4') + '** (' + getVal('solve-p4') + '/2)  \n';
-      md += '> - Unfamiliar debugging: **' + getLabel('solve-p5') + '** (' + getVal('solve-p5') + '/2)  \n\n';
-    }
-  }
-  md += '---\n\n';
+  } else md += 'Not available until every question is rated.\n\n';
 
-  const rpMatches = calculatePieceMatches();
-  const rpBest = getBestPiece(rpMatches);
-  const rpActive = state.selectedPiece || rpBest;
-  const rpProfile = PIECE_PROFILES[rpActive];
-  md += '## Piece Profile\n\n';
-  md += '**Identified Piece:** ' + rpProfile.icon + ' ' + rpProfile.name + ' (' + rpMatches[rpActive] + '% match)  \n';
-  if (state.selectedPiece && state.selectedPiece !== rpBest) {
-    md += '**Auto-detected:** ' + PIECE_PROFILES[rpBest].name + ' (' + rpMatches[rpBest] + '% match)  \n';
-  }
-  md += '\n' + rpProfile.desc + '\n\n';
-  md += '**Suggested fit:** ' + rpProfile.role + '\n\n';
-  md += '| Dimension | Category | Score | Expected |\n|-----------|----------|-------|----------|\n';
-  DIMENSION_ORDER.forEach(dim => {
-    const cat = DIM_TO_CAT[dim];
-    md += '| ' + dim + ' | ' + CATEGORIES[cat].short + ' | ' + getCatScore(cat, CATEGORIES) + '/6 | ' + rpProfile.dims[dim].charAt(0).toUpperCase() + rpProfile.dims[dim].slice(1) + ' |\n';
-  });
-  md += '\n---\n\n';
-
-  const strengths = [], concerns = [], weakCats = [];
-  for (const k2 in CATEGORIES) {
-    const sc = getCatScore(k2, CATEGORIES);
-    if (sc >= 5) strengths.push(SUGGESTIONS[k2].strengthInternal);
-    if (sc <= 2) concerns.push(SUGGESTIONS[k2].concernInternal);
-    if (sc <= 3) weakCats.push(k2);
+  // Only rated categories say anything; the rest are listed as open.
+  const known = keys.filter(k => m.catScores[k] !== null);
+  const open = keys.filter(k => m.catScores[k] === null);
+  const list = (items, none) => (items.length ? items.map(t => `- ${t}\n`).join('') : `- ${none}\n`) + '\n';
+  md += rule + '## Strengths\n\n' + list(known.filter(k => m.catScores[k] >= 5).map(k => SUGGESTIONS[k].strengthInternal), 'No category rated 5 or higher');
+  md += '## Concerns\n\n' + list(known.filter(k => m.catScores[k] <= 2).map(k => SUGGESTIONS[k].concernInternal), 'No category rated 2 or lower');
+  const weak = known.filter(k => m.catScores[k] <= 3);
+  if (weak.length) {
+    md += '## To Follow Up\n\n';
+    weak.forEach(k => { md += `**${CATEGORIES[k].short}:**\n${SUGGESTIONS[k].tipsInternal.map(t => `- ${t}\n`).join('')}\n`; });
   }
 
-  md += '## Strengths\n\n';
-  if (strengths.length) strengths.forEach(s => { md += '- ' + s + '\n'; });
-  else md += '- No standout strengths identified: assessment is mostly neutral\n';
-  md += '\n## Concerns\n\n';
-  if (concerns.length) concerns.forEach(c => { md += '- ' + c + '\n'; });
-  else md += '- No major concerns identified\n';
-  md += '\n';
+  md += rule + '## Before Deciding\n\n';
+  if (open.length) md += `- Not fully rated: ${open.map(k => CATEGORIES[k].short).join(', ')}\n`;
+  const bare = known.filter(k => !evidence[k].trim());
+  if (bare.length) md += `- Rated without written evidence: ${bare.map(k => CATEGORIES[k].short).join(', ')}\n`;
+  md += '- Compare notes with at least one other interviewer before anyone decides\n';
+  md += `\n*For the **${role.label}** role, pay special attention to ${role.emphasis}.*\n\n**Decision and reasons (written by a person):**\n\n`;
 
-  if (weakCats.length) {
-    md += '## Action Items\n\n';
-    weakCats.forEach(wk => {
-      md += '**' + CATEGORIES[wk].short + ':**\n';
-      SUGGESTIONS[wk].tipsInternal.forEach(t => { md += '- ' + t + '\n'; });
+  const noted = CHEAT_NAMES.filter(n => getVal(n) !== null);
+  if (noted.length || field('cheat-notes')) {
+    md += rule + '## Follow-up Observations\n\n';
+    if (noted.length) {
+      md += '| Observation | Noted |\n|-------------|-------|\n';
+      noted.forEach(n => { md += `| ${QUESTION_TEXT[n]} | ${getLabel(n)} |\n`; });
       md += '\n';
-    });
+    }
+    if (field('cheat-notes')) md += field('cheat-notes') + '\n\n';
+    md += '*These cannot show that someone used AI or was coached. Nerves, a second language, disability, or a bad connection look the same. Ask the person.*\n\n';
   }
-
-  md += '---\n\n## Recommendation\n\n';
-  const weakNames = weakCats.map(wk => CATEGORIES[wk].short).join(', ');
-  if (pct >= 83) md += '**Proceed to client interview.** Candidate demonstrates strong readiness across all assessment areas. Minimal preparation needed.\n';
-  else if (pct >= 67) md += '**Proceed with preparation.** Schedule a brief prep session' + (weakNames ? ' focusing on ' + weakNames : '') + ' before client interview.\n';
-  else if (pct >= 50) md += '**Hold for further evaluation.** Consider a second internal interview or technical assessment before client exposure.' + (weakNames ? ' Key areas: ' + weakNames + '.' : '') + '\n';
-  else if (pct >= 33) md += '**Do not proceed at this time.** Significant gaps identified.' + (weakNames ? ' Focus areas: ' + weakNames + '.' : '') + ' Recommend targeted preparation before reconsidering.\n';
-  else md += '**Do not proceed.** Candidate is not ready for client interviews. Consider alternative placement or an extended preparation period.\n';
-
-  md += '\n*For the **' + role.label + '** role, pay special attention to ' + role.emphasis + '.*\n';
-
-  const risk = getCheatRisk();
-  md += '\n---\n\n## Anti-Cheat Signals\n\n';
-  md += '**AI-assist risk:** ' + risk.label + '  \n\n';
-  md += '| Observation | Rating | Score |\n|-------------|--------|-------|\n';
-  CHEAT_NAMES.forEach(name => {
-    md += '| ' + QUESTION_TEXT[name] + ' | ' + getLabel(name) + ' | ' + getVal(name) + '/2 |\n';
-  });
-  md += '\n*A single tell means little; several red flags together are the real signal.*\n';
-  if (risk.label !== 'Low') {
-    md += '\n**Recommendation:** Consider verifying response authenticity before client exposure, for example, a follow-up live interview with camera on and unscripted curveball questions.\n';
-  }
-
-  const cheatNotes = document.getElementById('cheat-notes').value.trim();
-  if (cheatNotes) {
-    md += '\n---\n\n## Anti-Cheat Notes\n\n' + cheatNotes + '\n';
-  }
-
-  if (notes) md += '\n---\n\n## Interviewer Notes\n\n' + notes + '\n';
-  md += '\n---\n\n*Generated by Vibe Check, ' + today() + '*\n';
-  return md;
+  if (field('notes')) md += rule + '## Interviewer Notes\n\n' + field('notes') + '\n\n';
+  return md + rule + `*Written with Vibe Check, ${today()}*\n`;
 }
 
+/** A draft for a person to edit. Empty until all 18 questions are rated,
+ *  so nobody receives feedback on answers no one assessed. */
 export function generateCandidateReport() {
   const name = getCandidateName();
-  let total = 0;
-  for (const k in CATEGORIES) total += getCatScore(k, CATEGORIES);
-  const pct = Math.round((total / 36) * 100);
+  const m = calculateMetrics(readScores(), state.selectedPiece);
+  if (!m.complete) return '';
+  const pct = m.pct;
 
   let md = '# Interview Feedback\n\n';
   md += '**Candidate:** ' + name + '  \n';
   md += '**Date:** ' + today() + '  \n\n---\n\n## Overall Impression\n\n';
-  if (pct >= 83) md += 'Your interview demonstrated excellent preparation and strong alignment with what we\'re looking for. You communicated effectively, showed solid technical depth, and engaged naturally throughout the conversation.\n\n';
+  if (pct >= 83) md += 'Your interview went well across the areas we discussed. The notes below say what stood out.\n\n';
   else if (pct >= 67) md += 'You showed solid performance in your interview with clear strengths in several areas. There are a few areas where additional preparation could make your profile even stronger.\n\n';
   else if (pct >= 50) md += 'Thank you for your time in the interview. You showed potential in some areas, while other areas would benefit from further development. Below are specific insights to help you prepare.\n\n';
   else if (pct >= 33) md += 'We appreciate the time you invested in the interview process. We identified several areas where focused preparation would significantly strengthen your profile for roles like this.\n\n';
@@ -150,7 +118,7 @@ export function generateCandidateReport() {
 
   const strengths = [], growth = [];
   for (const k2 in CATEGORIES) {
-    const sc = getCatScore(k2, CATEGORIES);
+    const sc = m.catScores[k2];
     if (sc >= 5) strengths.push(SUGGESTIONS[k2].strengthCandidate);
     if (sc <= 3) growth.push({ key: k2, text: SUGGESTIONS[k2].growthCandidate, tips: SUGGESTIONS[k2].tipsCandidate });
   }
@@ -168,7 +136,7 @@ export function generateCandidateReport() {
   } else md += '- Minor refinements could further strengthen an already strong showing\n\n';
 
   md += '## Suggested Next Steps\n\n';
-  if (pct >= 83) md += 'Based on your strong performance, we\'re optimistic about moving forward. We\'ll be in touch with next steps soon.\n';
+  if (pct >= 83) md += 'We\'ll be in touch with next steps soon.\n';
   else if (pct >= 67) md += 'We recommend reviewing the areas noted above before the next stage. A focused preparation session on the highlighted points would be beneficial.\n';
   else if (pct >= 50) md += 'We recommend dedicated preparation in the areas listed above. Consider practicing with mock interviews and preparing concrete examples from your experience.\n';
   else md += 'We recommend building additional hands-on experience and practicing interview scenarios. Focus on the specific areas identified above, and consider seeking mentorship or structured practice opportunities.\n';

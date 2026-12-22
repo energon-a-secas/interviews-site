@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Vibe Check is a behavioral interview scorecard that helps interviewers quantify behavioral observations during candidate interviews. It scores 18 questions across 6 categories (0-1-2 each, max 36), calculates a pass probability percentage, and generates two downloadable Markdown reports (internal PM review + candidate feedback).
+Vibe Check is a behavioral interview scorecard that helps interviewers quantify behavioral observations during candidate interviews. It scores 18 questions across 6 categories (0-1-2 each, max 36), shows a total only once every question is rated, and generates two downloadable Markdown reports (internal PM review + candidate feedback).
 
 **Live:** interviews.neorgon.com
 
@@ -35,7 +35,7 @@ Modular ES module app: `index.html` shell + `css/style.css` + `js/*.js`.
 - `js/app.js`: Entry point, imports and initializes modules
 - `js/state.js`: Shared mutable state (`selectedPiece`)
 - `js/data.js`: All constants: CATEGORIES, QUESTION_TEXT, HELP_CONTENT, SUGGESTIONS, VERDICTS, ROLES, DIMENSION_MAP, PIECE_PROFILES, PLACEHOLDER_NAMES
-- `js/utils.js`: Small helpers: getVal, getLabel, getCatScore, getVerdict, getCheatRisk, getCandidateName, sanitizeName, today, downloadMarkdown
+- `js/utils.js`: Small helpers: getVal, getLabel, setVal, readScores, getAllQuestionNames, getCandidateName, sanitizeName, today, downloadMarkdown
 - `js/scoring.js`: Core calculation: calculate, calculateMetrics, dimMatchScore, calculatePieceMatches, getBestPiece, updatePieceMatrix, updateProbeIndicators
 - `js/reports.js`: Report generation: generateInternalReport, generateCandidateReport
 - `js/events.js`: Event handlers: help modal, piece selection, reset, downloads, auto-advance, sessions UI
@@ -56,9 +56,9 @@ Modular ES module app: `index.html` shell + `css/style.css` + `js/*.js`.
 
 8 optional probes (tech-p1, tech-p2, own-p1, solve-p1 through solve-p5) live inside `<details>/<summary>` dropdowns. They are tracked separately and do NOT affect the main score. The probe tag changes from "Optional" to "Recommended" when any question in that category scores 0.
 
-### Anti-cheat observations
+### Follow-up observations
 
-6 optional AI / Coaching Tells (`cheat-pace`, `cheat-template`, `cheat-tone`, `cheat-device`, `cheat-offtopic`, `cheat-echo`) live in a collapsed `<details>` card after *The Vibe*. They are tracked as probes, do not affect the 0–36 score, and appear only in the internal review report. A sidebar indicator shows Low / Medium / High risk based on the count of red-flag (`0`) observations.
+6 optional observations live in a collapsed `<details>` card after *The Vibe*. Their ids keep the older `cheat-` prefix because saved sessions use it. They never affect the score and never become a risk level: the sidebar shows a count, the internal report lists them with their limits.
 
 ### Candidate sessions
 
@@ -78,7 +78,7 @@ A sidebar timer can start/pause/reset. Insert timestamp buttons append `[MM:SS]`
 
 ### Candidate comparison
 
-`compare.html` loads two saved sessions and renders scores, verdicts, category breakdowns, piece profiles, anti-cheat risk, and notes side by side.
+`compare.html` loads two saved sessions and renders scores, verdicts, category breakdowns, piece profiles, observations, and notes side by side.
 
 ### Print report
 
@@ -97,7 +97,9 @@ Python unittest suite that replicates the JS scoring algorithm. Contains:
 
 - 18 base questions x 2 points = 36 max
 - Probe questions tracked separately, never added to main total
-- Missing answers default to 1 (neutral)
+- **An unrated question is `null`, never 1.** No category score without its 3 ratings; no total, band, archetype or candidate feedback without all 18. Do not put `checked` on a radio
+- Bands describe the ratings given. Never word one as a prediction or a probability
+- Sessions have `schemaVersion` 2. Version 1 stored untouched questions as 1, so `migrateSession` blanks untouched sessions and marks the rest `legacyDefaults`
 - Category strength threshold: score >= 5 out of 6
 - Category concern threshold: score <= 2 out of 6
 - Weak category threshold: score <= 3 out of 6 (triggers action items in reports)
