@@ -408,7 +408,7 @@ export const HELP_CONTENT = {
   },
   'cheat-pace': {
     title: 'Lag Then Fluent Answer',
-    objective: 'AI-generated answers often arrive after an unnatural pause while the candidate reads or generates a response.',
+    objective: 'A pause can mean many things: thinking, nerves, translating, a bad connection. Use the follow-ups to learn which.',
     ask: [
       'After a polished answer, ask for a one-sentence summary',
       'Ask a narrow follow-up immediately, without giving thinking time',
@@ -422,7 +422,7 @@ export const HELP_CONTENT = {
   },
   'cheat-template': {
     title: 'Generic STAR / Blog-Post Answers',
-    objective: 'Memorized or AI-generated responses often sound polished but lack personal texture.',
+    objective: 'Prepared answers can sound polished without personal detail. Ask for the detail before drawing a conclusion.',
     ask: [
       '"Skip the setup. What exactly did you type or click?"',
       '"What was the worst mistake you made on that project?"',
@@ -436,7 +436,7 @@ export const HELP_CONTENT = {
   },
   'cheat-tone': {
     title: 'Tone or Vocabulary Shift',
-    objective: 'A sudden jump in formality or vocabulary can mean the candidate switched from speaking to reading generated text.',
+    objective: 'A jump in formality can come from nerves, a second language, or notes. Ask again in plain words and listen.',
     ask: [
       'Ask the same question again later in different words',
       '"Can you explain that the way you\'d tell a teammate?"',
@@ -450,7 +450,7 @@ export const HELP_CONTENT = {
   },
   'cheat-device': {
     title: 'Screen / Device Behavior',
-    objective: 'Glancing at a second screen, typing, or mouse clicks before answering can indicate external assistance.',
+    objective: 'People look away to think, take notes, or manage a call. If it matters for the interview, ask about it openly.',
     ask: [
       '"Can you look at the camera while you walk me through that?"',
       'Ask an unexpected off-topic question right after they look away',
@@ -464,7 +464,7 @@ export const HELP_CONTENT = {
   },
   'cheat-offtopic': {
     title: 'Off-Topic / Curveball Follow-Up',
-    objective: 'Rehearsed and generated answers break when the conversation pivots away from the prepared script.',
+    objective: 'A change of angle shows whether an answer goes beyond what was prepared. It is also harder under stress.',
     ask: [
       '"What did the room look like during that incident?"',
       '"What did you have for lunch that day?" (then return to the topic)',
@@ -478,7 +478,7 @@ export const HELP_CONTENT = {
   },
   'cheat-echo': {
     title: 'Echoing the Question Prompt',
-    objective: 'Candidates reading generated text sometimes start by repeating key words from the question, as if feeding a prompt back.',
+    objective: 'Repeating the question is also a common way to buy time or confirm it was understood, especially in a second language.',
     ask: [
       'Rephrase the same question several times and compare openings',
       'Ask a very long question, then a very short version of it',
@@ -504,9 +504,9 @@ export const SUGGESTIONS = {
   story: {
     strengthInternal: 'Consistent and well-prepared narrative',
     strengthCandidate: 'Your experience narrative was well-structured and consistent',
-    concernInternal: 'Inconsistencies in experience narrative: possible experience inflation',
+    concernInternal: 'Some details did not line up: ask about them again before drawing a conclusion',
     growthCandidate: 'Prepare to discuss your experience from multiple perspectives',
-    tipsInternal: ['Story inconsistencies suggest possible experience gaps', 'Recommend deeper reference checks on recent projects'],
+    tipsInternal: ['List the details that did not line up and ask about each one', 'Recommend deeper reference checks on recent projects'],
     tipsCandidate: ['Review your project timeline and key milestones before your next interview', 'Prepare concrete examples with specific metrics and outcomes']
   },
   tech: {
@@ -520,9 +520,9 @@ export const SUGGESTIONS = {
   own: {
     strengthInternal: 'Clear accountability: can articulate personal contributions precisely',
     strengthCandidate: 'You clearly articulated your personal contributions and decisions',
-    concernInternal: 'Ownership claims may be inflated: verify with references',
+    concernInternal: 'Personal contribution was unclear: ask for specifics or a reference',
     growthCandidate: 'Be more specific about what you personally contributed vs. team efforts',
-    tipsInternal: ['Candidate may have been in a supportive rather than leading role', 'Claims of ownership did not hold up under probing'],
+    tipsInternal: ['Candidate may have been in a supportive rather than leading role', 'Ask which decisions were theirs and which were the team\'s'],
     tipsCandidate: ['It\'s perfectly fine to say "I contributed to X" rather than "I built X"', 'Interviewers value honesty about scope over breadth of claims']
   },
   solve: {
@@ -534,21 +534,22 @@ export const SUGGESTIONS = {
     tipsCandidate: ['Remember: saying "I don\'t know, but here\'s how I\'d approach it" is a strong answer', 'Practice thinking out loud: it shows your reasoning process']
   },
   vibe: {
-    strengthInternal: 'Positive cultural fit: engaging personality, good energy',
+    strengthInternal: 'Engaged and curious throughout the conversation',
     strengthCandidate: 'You showed genuine enthusiasm and engagement throughout',
-    concernInternal: 'Cultural fit concerns: low engagement or apparent lack of interest',
+    concernInternal: 'Low engagement in this conversation: the cause is not known',
     growthCandidate: 'Show more curiosity about the role and team during conversations',
-    tipsInternal: ['Low engagement could signal lack of interest in this specific opportunity', 'May not integrate well with client team dynamics'],
+    tipsInternal: ['Ask what they would want from the role before reading low engagement as disinterest', 'Compare notes with another interviewer: this category is the most subjective one'],
     tipsCandidate: ['Research the team and role beforehand to ask informed questions', 'Aim for conversational, concise answers rather than monologues']
   }
 };
 
+// Bands describe the ratings given. They never predict an outcome.
 export const VERDICTS = [
-  { min: 83, label: 'Strong Pass',  cls: 'verdict-strong-pass' },
-  { min: 67, label: 'Likely Pass',  cls: 'verdict-likely-pass' },
-  { min: 50, label: 'Borderline',   cls: 'verdict-borderline' },
-  { min: 33, label: 'Unlikely',     cls: 'verdict-unlikely' },
-  { min: 0,  label: 'No Pass',      cls: 'verdict-no-pass' }
+  { min: 83, label: 'Mostly strong ratings', cls: 'verdict-strong-pass' },
+  { min: 67, label: 'More strong than weak', cls: 'verdict-likely-pass' },
+  { min: 50, label: 'Mixed ratings', cls: 'verdict-borderline' },
+  { min: 33, label: 'More weak than strong', cls: 'verdict-unlikely' },
+  { min: 0,  label: 'Mostly weak ratings', cls: 'verdict-no-pass' }
 ];
 
 export const DIMENSION_MAP = {

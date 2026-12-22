@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Questions start unrated. The page used to open at "50%, Borderline, AI-assist risk: Low" before anyone answered.
+- "Pass Probability" and the pass/no-pass verdicts are now a plain total and a description of the ratings.
+- The AI-assist risk level is gone. Observations are listed for follow-up with their limits.
+- Each category has room for evidence, quoted in the internal review.
+- Sessions saved earlier keep their ratings, with a warning that middle ratings may be defaults.
+
 ### Added
 
 - **Anti-Cheat Observations**: a collapsed "AI / Coaching Tells" card with six radio-rated observations:

@@ -1,4 +1,4 @@
-import { PLACEHOLDER_NAMES, VERDICTS, CHEAT_NAMES } from './data.js';
+import { PLACEHOLDER_NAMES, CATEGORIES, PROBE_NAMES } from './data.js';
 
 export function getPlaceholderName() {
   return PLACEHOLDER_NAMES[Math.floor(Math.random() * PLACEHOLDER_NAMES.length)];
@@ -16,9 +16,10 @@ export function today() {
   return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+/** The rating for one question, or null when nobody has rated it. */
 export function getVal(name) {
   const el = document.querySelector(`input[name="${name}"]:checked`);
-  return el ? parseInt(el.value) : 1;
+  return el ? parseInt(el.value, 10) : null;
 }
 
 export function getLabel(name) {
@@ -27,23 +28,19 @@ export function getLabel(name) {
   return el.parentElement.querySelector('label').textContent.trim();
 }
 
-export function getCatScore(catKey, CATEGORIES) {
-  return CATEGORIES[catKey].questions.reduce((s, q) => s + getVal(q), 0);
+export function getAllQuestionNames() {
+  return Object.values(CATEGORIES).flatMap(c => c.questions).concat(PROBE_NAMES);
 }
 
-export function getVerdict(pct) {
-  return VERDICTS.find(v => pct >= v.min) || VERDICTS[VERDICTS.length - 1];
+export function readScores() {
+  return Object.fromEntries(getAllQuestionNames().map(name => [name, getVal(name)]));
 }
 
-export function getCheatRiskFromScores(scores) {
-  const red = CHEAT_NAMES.filter(n => (scores && typeof scores[n] === 'number' ? scores[n] : getVal(n)) === 0).length;
-  if (red === 0) return { label: 'Low', cls: 'risk-low' };
-  if (red <= 2) return { label: 'Medium', cls: 'risk-medium' };
-  return { label: 'High', cls: 'risk-high' };
-}
-
-export function getCheatRisk() {
-  return getCheatRiskFromScores(null);
+/** Set one question from data; null clears it. */
+export function setVal(name, value) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+    radio.checked = typeof value === 'number' && Number(radio.value) === value;
+  });
 }
 
 export function downloadMarkdown(content, filename) {

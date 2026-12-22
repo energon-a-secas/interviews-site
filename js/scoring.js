@@ -1,6 +1,18 @@
-import { CATEGORIES, DIMENSION_ORDER, DIM_TO_CAT, PIECE_PROFILES } from './data.js';
+import { CATEGORIES, DIMENSION_ORDER, DIM_TO_CAT, PIECE_PROFILES, CHEAT_NAMES, VERDICTS } from './data.js';
 import { state } from './state.js';
-import { getVal, getCatScore, getVerdict, getCheatRisk, getCheatRiskFromScores } from './utils.js';
+import { readScores } from './utils.js';
+
+// An unrated question is null, never a middle score. Nothing below may
+// turn null into a number: no total out of 36, no band, no archetype
+// until a person has rated all 18 questions.
+
+const rated = v => typeof v === 'number';
+
+export const BASE_QUESTIONS = Object.values(CATEGORIES).flatMap(c => c.questions);
+
+export function getVerdict(pct) {
+  return VERDICTS.find(v => pct >= v.min) || VERDICTS[VERDICTS.length - 1];
+}
 
 export function dimMatchScore(actual, expected) {
   if (expected === 'high') return actual >= 5 ? 2 : actual >= 4 ? 1 : 0;
@@ -8,16 +20,11 @@ export function dimMatchScore(actual, expected) {
   return actual <= 2 ? 2 : actual === 3 ? 1 : 0;
 }
 
-export function calculatePieceMatches() {
-  const catScores = {};
-  for (const k in CATEGORIES) catScores[k] = getCatScore(k, CATEGORIES);
+export function pieceMatches(catScores) {
   const matches = {};
   for (const p in PIECE_PROFILES) {
-    const profile = PIECE_PROFILES[p];
-    let total = 0;
-    DIMENSION_ORDER.forEach(dim => {
-      total += dimMatchScore(catScores[DIM_TO_CAT[dim]], profile.dims[dim]);
-    });
+    const total = DIMENSION_ORDER.reduce((sum, dim) =>
+      sum + dimMatchScore(catScores[DIM_TO_CAT[dim]], PIECE_PROFILES[p].dims[dim]), 0);
     matches[p] = Math.round((total / 12) * 100);
   }
   return matches;
@@ -31,130 +38,109 @@ export function getBestPiece(matches) {
   return best;
 }
 
+/** Everything the page, the reports and Compare say about one session. */
 export function calculateMetrics(scores, selectedPiece) {
   const catScores = {};
-  let total = 0;
   for (const key in CATEGORIES) {
-    catScores[key] = CATEGORIES[key].questions.reduce((s, q) => s + (scores[q] !== undefined ? scores[q] : 1), 0);
-    total += catScores[key];
+    const values = CATEGORIES[key].questions.map(q => scores[q]);
+    catScores[key] = values.every(rated) ? values.reduce((a, b) => a + b, 0) : null;
   }
-  const pct = Math.round((total / 36) * 100);
-  const verdict = getVerdict(pct);
-  const matches = {};
-  for (const p in PIECE_PROFILES) {
-    const profile = PIECE_PROFILES[p];
-    let matchTotal = 0;
-    DIMENSION_ORDER.forEach(dim => {
-      matchTotal += dimMatchScore(catScores[DIM_TO_CAT[dim]], profile.dims[dim]);
-    });
-    matches[p] = Math.round((matchTotal / 12) * 100);
-  }
-  const best = getBestPiece(matches);
-  const active = selectedPiece || best;
+  const answers = BASE_QUESTIONS.map(q => scores[q]).filter(rated);
+  const complete = answers.length === BASE_QUESTIONS.length;
+  const total = answers.reduce((a, b) => a + b, 0);
+  const pct = complete ? Math.round((total / 36) * 100) : null;
+  const matches = complete ? pieceMatches(catScores) : null;
+  const best = matches ? getBestPiece(matches) : null;
+  const noted = CHEAT_NAMES.filter(n => rated(scores[n]));
   return {
-    catScores, total, pct, verdict, matches, best, active,
-    risk: getCheatRiskFromScores(scores)
+    catScores, total, pct, complete, matches, best,
+    ratedCount: answers.length,
+    questionCount: BASE_QUESTIONS.length,
+    verdict: complete ? getVerdict(pct) : null,
+    active: selectedPiece || best,
+    observations: { rated: noted.length, flagged: noted.filter(n => scores[n] === 0).length }
   };
 }
 
-export function updatePieceMatrix() {
-  const matches = calculatePieceMatches();
-  const best = getBestPiece(matches);
-  const active = state.selectedPiece || best;
+export function statusLabel(m) {
+  if (m.complete) return m.verdict.label;
+  return m.ratedCount ? 'In progress' : 'Not assessed';
+}
+
+/** A count of what the interviewer marked. It is not a likelihood. */
+export function observationLabel({ rated: n, flagged }) {
+  if (!n) return 'none recorded';
+  return flagged ? `${flagged} to follow up` : 'nothing to follow up';
+}
+
+const $ = id => document.getElementById(id);
+
+export function updatePieceMatrix(m = calculateMetrics(readScores(), state.selectedPiece)) {
   for (const p in PIECE_PROFILES) {
-    const tile = document.getElementById('piece-' + p);
-    document.getElementById('pct-' + p).textContent = matches[p] + '%';
+    const tile = $('piece-' + p);
+    $('pct-' + p).textContent = m.matches ? m.matches[p] + '%' : '-';
     let cls = 'piece-tile';
-    if (p === active) cls += ' selected';
-    else if (p === best && state.selectedPiece) cls += ' best-match';
+    if (p === m.active) cls += ' selected';
+    else if (p === m.best && state.selectedPiece) cls += ' best-match';
     tile.className = cls;
     tile.setAttribute('aria-pressed', String(p === state.selectedPiece));
   }
-  const profile = PIECE_PROFILES[active];
-  document.getElementById('piece-detail-icon').textContent = profile.icon;
-  document.getElementById('piece-detail-name').textContent = profile.name;
-  document.getElementById('piece-detail-tag').textContent = (state.selectedPiece ? 'Manual' : 'Best Match') + ' \u00b7 ' + matches[active] + '%';
-  document.getElementById('piece-detail-desc').textContent = profile.desc;
-  let dimsHtml = '';
-  DIMENSION_ORDER.forEach(dim => {
-    const cat = DIM_TO_CAT[dim];
-    const score = getCatScore(cat, CATEGORIES);
-    const pct = Math.round((score / 6) * 100);
+
+  const profile = m.active ? PIECE_PROFILES[m.active] : null;
+  const match = m.matches && m.active ? m.matches[m.active] + '%' : '';
+  $('piece-detail').hidden = !profile;
+  $('sidebar-piece-icon').textContent = profile ? profile.icon : '';
+  $('sidebar-piece-name').textContent = profile ? profile.name + (match ? ` (${match})` : '') : 'No archetype yet';
+  $('piece-auto-label').innerHTML = state.selectedPiece
+    ? '<a onclick="window.resetPieceSelection()">Reset to auto-detect</a>'
+    : m.complete ? 'Closest match to your ratings' : 'Appears once all 18 questions are rated, or pick one yourself';
+  if (!profile) return;
+
+  $('piece-detail-icon').textContent = profile.icon;
+  $('piece-detail-name').textContent = profile.name;
+  $('piece-detail-tag').textContent = (state.selectedPiece ? 'Manual' : 'Best Match') + (match ? ' \u00b7 ' + match : '');
+  $('piece-detail-desc').textContent = profile.desc;
+  $('piece-dims').innerHTML = DIMENSION_ORDER.map(dim => {
+    const score = m.catScores[DIM_TO_CAT[dim]];
     const expected = profile.dims[dim];
-    const m = dimMatchScore(score, expected);
-    const fillCls = m === 2 ? 'dim-high' : m === 1 ? 'dim-mid' : 'dim-low';
-    dimsHtml += `<div class="piece-dim-row"><span class="piece-dim-label">${dim}</span>`;
-    dimsHtml += `<div class="piece-dim-bar"><div class="piece-dim-fill ${fillCls}" style="width:${pct}%"></div></div>`;
-    dimsHtml += `<span class="piece-dim-val">${score}/6</span>`;
-    dimsHtml += `<span class="piece-dim-expected">${expected.charAt(0).toUpperCase() + expected.slice(1)}</span></div>`;
-  });
-  document.getElementById('piece-dims').innerHTML = dimsHtml;
-  const autoLabel = document.getElementById('piece-auto-label');
-  autoLabel.innerHTML = state.selectedPiece ? '<a onclick="window.resetPieceSelection()">Reset to auto-detect</a>' : 'Auto-detected from scores';
-  document.getElementById('sidebar-piece-icon').textContent = profile.icon;
-  document.getElementById('sidebar-piece-name').textContent = profile.name + ' (' + matches[active] + '%)';
+    const known = score !== null;
+    const fit = known ? dimMatchScore(score, expected) : 0;
+    const fillCls = fit === 2 ? 'dim-high' : fit === 1 ? 'dim-mid' : 'dim-low';
+    return `<div class="piece-dim-row"><span class="piece-dim-label">${dim}</span>`
+      + `<div class="piece-dim-bar"><div class="piece-dim-fill ${fillCls}" style="width:${known ? Math.round((score / 6) * 100) : 0}%"></div></div>`
+      + `<span class="piece-dim-val">${known ? score + '/6' : '-'}</span>`
+      + `<span class="piece-dim-expected">${expected.charAt(0).toUpperCase() + expected.slice(1)}</span></div>`;
+  }).join('');
 }
 
-export function updateProbeIndicators() {
-  const techWeak = ['tech-1','tech-2','tech-3'].some(n => getVal(n) === 0);
-  const techEl = document.getElementById('tech-probes');
-  const techTag = document.getElementById('tech-probe-tag');
-  if (techWeak) {
-    techEl.classList.add('recommended');
-    techTag.textContent = '(Recommended)';
-  } else {
-    techEl.classList.remove('recommended');
-    techTag.textContent = '(Optional)';
+function updateProbeIndicators(scores) {
+  for (const key of ['tech', 'own', 'solve']) {
+    const weak = CATEGORIES[key].questions.some(q => scores[q] === 0);
+    $(key + '-probes').classList.toggle('recommended', weak);
+    $(key + '-probe-tag').textContent = weak ? '(Recommended)' : '(Optional)';
   }
-
-  const ownWeak = ['own-1','own-2','own-3'].some(n => getVal(n) === 0);
-  const ownEl = document.getElementById('own-probes');
-  const ownTag = document.getElementById('own-probe-tag');
-  if (ownWeak) {
-    ownEl.classList.add('recommended');
-    ownTag.textContent = '(Recommended)';
-  } else {
-    ownEl.classList.remove('recommended');
-    ownTag.textContent = '(Optional)';
-  }
-
-  const solveWeak = ['solve-1','solve-2','solve-3'].some(n => getVal(n) === 0);
-  const solveEl = document.getElementById('solve-probes');
-  const solveTag = document.getElementById('solve-probe-tag');
-  if (solveWeak) {
-    solveEl.classList.add('recommended');
-    solveTag.textContent = '(Recommended)';
-  } else {
-    solveEl.classList.remove('recommended');
-    solveTag.textContent = '(Optional)';
-  }
-}
-
-export function updateCheatIndicator() {
-  const risk = getCheatRisk();
-  const el = document.getElementById('cheat-risk-label');
-  el.textContent = risk.label;
-  el.className = 'cheat-indicator-value ' + risk.cls;
 }
 
 export function calculate() {
-  let total = 0;
+  const scores = readScores();
+  const m = calculateMetrics(scores, state.selectedPiece);
   for (const key in CATEGORIES) {
-    const s = getCatScore(key, CATEGORIES);
-    total += s;
-    const badge = document.getElementById('badge-' + key);
-    badge.textContent = s + '/6';
-    badge.className = 'category-badge ' + (s >= 5 ? 'score-high' : s >= 3 ? 'score-mid' : 'score-low');
-    document.getElementById('bar-' + key).style.width = ((s / 6) * 100) + '%';
-    document.getElementById('val-' + key).textContent = s + '/6';
+    const s = m.catScores[key];
+    const known = s !== null;
+    const badge = $('badge-' + key);
+    badge.textContent = known ? s + '/6' : 'Not rated';
+    badge.className = 'category-badge ' + (!known ? 'score-none' : s >= 5 ? 'score-high' : s >= 3 ? 'score-mid' : 'score-low');
+    $('bar-' + key).style.width = known ? ((s / 6) * 100) + '%' : '0';
+    $('val-' + key).textContent = known ? s + '/6' : '-';
   }
-  const pct = Math.round((total / 36) * 100);
-  const verdict = getVerdict(pct);
-  document.getElementById('score-pct').innerHTML = pct + '<span>%</span>';
-  document.getElementById('verdict-label').textContent = verdict.label;
-  document.getElementById('score-total').textContent = total;
-  document.getElementById('score-card').className = 'score-card ' + verdict.cls;
-  updateProbeIndicators();
-  updatePieceMatrix();
-  updateCheatIndicator();
+  $('score-value').innerHTML = m.complete ? `${m.total}<span>/36</span>` : `${m.ratedCount}<span>/${m.questionCount} rated</span>`;
+  $('verdict-label').textContent = statusLabel(m);
+  $('score-hint').textContent = m.complete
+    ? 'A sum of your ratings. It does not predict whether this person will pass or do well.'
+    : 'A result appears once you have rated all 18 questions.';
+  $('score-card').className = 'score-card ' + (m.complete ? m.verdict.cls : 'verdict-pending');
+  $('feedback-btn').disabled = !m.complete;
+  $('observation-label').textContent = observationLabel(m.observations);
+  updateProbeIndicators(scores);
+  updatePieceMatrix(m);
 }

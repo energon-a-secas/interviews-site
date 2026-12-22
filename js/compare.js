@@ -1,9 +1,9 @@
 import { listSessions } from './storage.js';
-import { calculateMetrics } from './scoring.js';
+import { calculateMetrics, statusLabel, observationLabel } from './scoring.js';
 import { CATEGORIES, PIECE_PROFILES, ROLES } from './data.js';
 
 function renderOption(session) {
-  const name = session.name || 'Unnamed candidate';
+  const name = escapeHtml(session.name || 'Unnamed candidate');
   const date = new Date(session.updatedAt).toLocaleDateString();
   return `<option value="${session.id}">${name} · ${date}</option>`;
 }
@@ -16,7 +16,8 @@ function renderCard(session) {
   if (!session) return renderEmpty();
   const scores = { ...session.scores };
   const metrics = calculateMetrics(scores, session.selectedPiece);
-  const profile = PIECE_PROFILES[metrics.active];
+  const profile = metrics.active ? PIECE_PROFILES[metrics.active] : null;
+  const match = metrics.matches ? ` (${metrics.matches[metrics.active]}%)` : '';
   const roleLabel = (session.role && ROLES[session.role]) ? ROLES[session.role].label : 'Individual Contributor';
 
   let bars = '';
@@ -25,15 +26,16 @@ function renderCard(session) {
     bars += `
       <div class="compare-bar">
         <span class="compare-bar-label">${CATEGORIES[key].short}</span>
-        <div class="compare-bar-track"><div class="compare-bar-fill" style="width:${(s / 6) * 100}%"></div></div>
-        <span class="compare-bar-val">${s}/6</span>
+        <div class="compare-bar-track"><div class="compare-bar-fill" style="width:${((s ?? 0) / 6) * 100}%"></div></div>
+        <span class="compare-bar-val">${s === null ? 'Not rated' : s + '/6'}</span>
       </div>
     `;
   }
 
   return `
-    <div class="compare-score">${metrics.total}<span style="font-size:0.4em;font-weight:500;opacity:0.8">/36</span></div>
-    <div class="compare-verdict" style="background:${verdictColor(metrics.verdict.cls)}">${metrics.pct}% · ${metrics.verdict.label}</div>
+    <div class="compare-score">${metrics.complete ? metrics.total : metrics.ratedCount}<span style="font-size:0.4em;font-weight:500;opacity:0.8">${metrics.complete ? '/36' : `/${metrics.questionCount} rated`}</span></div>
+    <div class="compare-verdict" style="background:${verdictColor(metrics.verdict?.cls || 'unlikely')}">${statusLabel(metrics)}</div>
+    ${session.legacyDefaults ? '<p>Saved before unrated questions were tracked: some middle ratings may be defaults nobody chose.</p>' : ''}
     <div><strong>Role:</strong> ${roleLabel}</div>
     <div class="compare-section">
       <h3>Category Breakdown</h3>
@@ -41,11 +43,11 @@ function renderCard(session) {
     </div>
     <div class="compare-section">
       <h3>Piece Profile</h3>
-      <div class="compare-piece"><span class="compare-piece-icon">${profile.icon}</span> ${profile.name} (${metrics.matches[metrics.active]}%)</div>
+      <div class="compare-piece">${profile ? `<span class="compare-piece-icon">${profile.icon}</span> ${profile.name}${match}` : 'Not rated yet'}</div>
     </div>
     <div class="compare-section">
-      <h3>AI-Assist Risk</h3>
-      <div class="compare-risk" style="color:${riskColor(metrics.risk.cls)}">${metrics.risk.label}</div>
+      <h3>Follow-up Observations</h3>
+      <div>${observationLabel(metrics.observations)}</div>
     </div>
     ${session.notes ? `<div class="compare-section"><h3>Notes</h3><div class="compare-notes">${escapeHtml(session.notes)}</div></div>` : ''}
   `;
@@ -57,12 +59,6 @@ function verdictColor(cls) {
   if (cls.includes('borderline')) return 'rgba(245,158,11,0.25)';
   if (cls.includes('unlikely')) return 'rgba(74,85,104,0.25)';
   return 'rgba(229,62,62,0.25)';
-}
-
-function riskColor(cls) {
-  if (cls === 'risk-low') return '#4ade80';
-  if (cls === 'risk-medium') return '#fbbf24';
-  return '#f87171';
 }
 
 function escapeHtml(text) {

@@ -5,6 +5,7 @@ import {
   saveSessions,
   getCurrentId,
   setCurrentId,
+  migrateSession,
   SESSION_SCHEMA_VERSION
 } from './session.js';
 
@@ -68,8 +69,7 @@ export function importSessions(json) {
   if (!data || !Array.isArray(data.sessions)) throw new Error('Invalid export file');
   const incoming = data.sessions.map(s => ({
     ...createDefaultSession(),
-    ...s,
-    schemaVersion: SESSION_SCHEMA_VERSION
+    ...migrateSession(s)
   }));
   const existing = loadSessions();
   const existingIds = new Set(existing.map(s => s.id));

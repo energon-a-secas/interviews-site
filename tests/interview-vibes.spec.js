@@ -86,7 +86,7 @@ test.describe('Page Load', () => {
   test('has favicon links', async ({ page }) => {
     await page.goto(PAGE);
     const ico = await page.locator('link[rel="icon"][type="image/x-icon"]').getAttribute('href');
-    expect(ico).toBe('favicon.ico');
+    expect(ico).toBe('/favicon.ico');
   });
 });
 
@@ -154,41 +154,54 @@ test.describe('Categories', () => {
 // ── Scoring ──
 
 test.describe('Scoring', () => {
-  test('initial state shows 50% Borderline', async ({ page }) => {
+  test('nothing is rated or concluded on a first visit', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('#score-pct')).toContainText('50');
-    await expect(page.locator('#verdict-label')).toHaveText('Borderline');
-    await expect(page.locator('#score-total')).toHaveText('18');
+    await expect(page.locator('input[type="radio"]:checked')).toHaveCount(0);
+    await expect(page.locator('#verdict-label')).toHaveText('Not assessed');
+    await expect(page.locator('#score-value')).toHaveText('0/18 rated');
+    await expect(page.locator('#badge-comm')).toHaveText('Not rated');
+    await expect(page.locator('#observation-label')).toHaveText('none recorded');
+    await expect(page.locator('#feedback-btn')).toBeDisabled();
+    const text = await page.locator('body').innerText();
+    expect(text).not.toMatch(/probability|risk:|borderline|%/i);
   });
 
-  test('selecting Good increases score', async ({ page }) => {
+  test('a category scores only when its three questions are rated', async ({ page }) => {
     await page.goto(PAGE);
     await setQuestion(page, 'comm-1', 2);
-    await expect(page.locator('#score-total')).toHaveText('19');
+    await setQuestion(page, 'comm-2', 1);
+    await expect(page.locator('#badge-comm')).toHaveText('Not rated');
+    await setQuestion(page, 'comm-3', 1);
     await expect(page.locator('#badge-comm')).toHaveText('4/6');
+    await expect(page.locator('#verdict-label')).toHaveText('In progress');
   });
 
-  test('selecting Bad decreases score', async ({ page }) => {
-    await page.goto(PAGE);
-    await setQuestion(page, 'comm-1', 0);
-    await expect(page.locator('#score-total')).toHaveText('17');
-    await expect(page.locator('#badge-comm')).toHaveText('2/6');
-  });
-
-  test('all Good produces Strong Pass at 100%', async ({ page }) => {
+  test('17 of 18 ratings still give no result', async ({ page }) => {
     await page.goto(PAGE);
     await setAllBase(page, 2);
-    await expect(page.locator('#score-pct')).toContainText('100');
-    await expect(page.locator('#verdict-label')).toHaveText('Strong Pass');
-    await expect(page.locator('#score-total')).toHaveText('36');
+    await expect(page.locator('#verdict-label')).toHaveText('Mostly strong ratings');
+    await page.evaluate(() => {
+      const radio = document.querySelector('input[name="vibe-3"]:checked');
+      radio.checked = false;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await expect(page.locator('#score-value')).toHaveText('17/18 rated');
+    await expect(page.locator('#verdict-label')).toHaveText('In progress');
   });
 
-  test('all Bad produces No Pass at 0%', async ({ page }) => {
+  test('all high ratings', async ({ page }) => {
+    await page.goto(PAGE);
+    await setAllBase(page, 2);
+    await expect(page.locator('#score-value')).toHaveText('36/36');
+    await expect(page.locator('#verdict-label')).toHaveText('Mostly strong ratings');
+    await expect(page.locator('#feedback-btn')).toBeEnabled();
+  });
+
+  test('all low ratings', async ({ page }) => {
     await page.goto(PAGE);
     await setAllBase(page, 0);
-    await expect(page.locator('#score-pct')).toContainText('0');
-    await expect(page.locator('#verdict-label')).toHaveText('No Pass');
-    await expect(page.locator('#score-total')).toHaveText('0');
+    await expect(page.locator('#score-value')).toHaveText('0/36');
+    await expect(page.locator('#verdict-label')).toHaveText('Mostly weak ratings');
   });
 
   test('sidebar breakdown bars update', async ({ page }) => {
@@ -214,7 +227,7 @@ test.describe('Scoring', () => {
 
   test('verdict card changes gradient class', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('#score-card')).toHaveClass(/verdict-borderline/);
+    await expect(page.locator('#score-card')).toHaveClass(/verdict-pending/);
     await setAllBase(page, 2);
     await expect(page.locator('#score-card')).toHaveClass(/verdict-strong-pass/);
   });
@@ -267,13 +280,14 @@ test.describe('Probe Dropdowns', () => {
 
   test('probe scores do not affect main total', async ({ page }) => {
     await page.goto(PAGE);
-    const before = await page.locator('#score-total').textContent();
+    await setAllBase(page, 1);
+    const before = await page.locator('#score-value').textContent();
 
     await page.locator('#tech-probes summary').click();
     await pickRadio(page, 'tp1-a'); // tech-p1 = 2
     await pickRadio(page, 'tp2-a'); // tech-p2 = 2
 
-    const after = await page.locator('#score-total').textContent();
+    const after = await page.locator('#score-value').textContent();
     expect(before).toBe(after);
   });
 });
@@ -296,49 +310,46 @@ test.describe('Anti-Cheat Observations', () => {
 
   test('anti-cheat observations do not affect main score', async ({ page }) => {
     await page.goto(PAGE);
-    const before = await page.locator('#score-total').textContent();
+    await setAllBase(page, 1);
+    const before = await page.locator('#score-value').textContent();
 
     await page.locator('#cheat-probes summary').click();
     await pickRadio(page, 'cheat-pace-c'); // cheat-pace = 0
     await pickRadio(page, 'cheat-template-c'); // cheat-template = 0
 
-    const after = await page.locator('#score-total').textContent();
+    const after = await page.locator('#score-value').textContent();
     expect(before).toBe(after);
   });
 
-  test('risk indicator shows Low by default', async ({ page }) => {
-    await page.goto(PAGE);
-    await expect(page.locator('#cheat-risk-label')).toHaveText('Low');
-  });
-
-  test('risk indicator updates to High with multiple red flags', async ({ page }) => {
+  test('observations are counted, never turned into a risk level', async ({ page }) => {
     await page.goto(PAGE);
     await page.locator('#cheat-probes summary').click();
     await pickRadio(page, 'cheat-pace-c');
     await pickRadio(page, 'cheat-template-c');
-    await pickRadio(page, 'cheat-tone-c');
-    await expect(page.locator('#cheat-risk-label')).toHaveText('High');
+    await pickRadio(page, 'cheat-tone-a');
+    await expect(page.locator('#observation-label')).toHaveText('2 to follow up');
   });
 
-  test('internal report includes anti-cheat signals', async ({ page }) => {
+  test('internal report lists observations with their limits', async ({ page }) => {
     await page.goto(PAGE);
     await page.locator('#cheat-probes summary').click();
     await pickRadio(page, 'cheat-pace-c');
     await page.locator('#cheat-notes').fill('Long pause before fluent answer');
     const md = await page.evaluate(() => generateInternalReport());
-    expect(md).toContain('## Anti-Cheat Signals');
-    expect(md).toContain('AI-assist risk:');
-    expect(md).toContain('## Anti-Cheat Notes');
+    expect(md).toContain('## Follow-up Observations');
     expect(md).toContain('Long pause before fluent answer');
+    expect(md).toContain('cannot show that someone used AI');
+    expect(md).not.toMatch(/risk|anti-cheat/i);
   });
 
-  test('candidate feedback does not mention anti-cheat signals', async ({ page }) => {
+  test('candidate feedback does not mention observations', async ({ page }) => {
     await page.goto(PAGE);
     await page.locator('#cheat-probes summary').click();
     await pickRadio(page, 'cheat-pace-c');
+    await setAllBase(page, 1);
     const md = await page.evaluate(() => generateCandidateReport());
-    expect(md).not.toContain('Anti-Cheat');
-    expect(md).not.toContain('AI-assist');
+    expect(md).toContain('Interview Feedback');
+    expect(md).not.toMatch(/observation|AI|cheat/);
   });
 });
 
@@ -404,15 +415,10 @@ test.describe('Keyboard Shortcuts', () => {
 
     await page.keyboard.press('1');
     await expect(page.locator('input[name="comm-1"][value="2"]')).toBeChecked();
-    await expect(page.locator('#score-total')).toHaveText('19');
-
     await page.keyboard.press('2');
     await expect(page.locator('input[name="comm-1"][value="1"]')).toBeChecked();
-    await expect(page.locator('#score-total')).toHaveText('18');
-
     await page.keyboard.press('3');
     await expect(page.locator('input[name="comm-1"][value="0"]')).toBeChecked();
-    await expect(page.locator('#score-total')).toHaveText('17');
   });
 
   test('opens help for the focused question with ?', async ({ page }) => {
@@ -438,7 +444,8 @@ test.describe('Reset', () => {
     await page.locator('#cheat-notes').fill('Typing heard before answers');
     await page.locator('#tech-probes summary').click();
 
-    await expect(page.locator('#score-total')).toHaveText('20');
+    await page.locator('#evidence-comm').fill('Explained the outage in order');
+    await expect(page.locator('#score-value')).toHaveText('2/18 rated');
     await expect(page.locator('#tech-probes')).toHaveAttribute('open', '');
 
     await page.locator('nav a').filter({ hasText: 'Reset' }).click();
@@ -446,8 +453,9 @@ test.describe('Reset', () => {
     await expect(page.locator('#candidate-name')).toHaveValue('');
     await expect(page.locator('#notes')).toHaveValue('');
     await expect(page.locator('#cheat-notes')).toHaveValue('');
-    await expect(page.locator('#score-total')).toHaveText('18');
-    await expect(page.locator('#score-pct')).toContainText('50');
+    await expect(page.locator('#evidence-comm')).toHaveValue('');
+    await expect(page.locator('#score-value')).toHaveText('0/18 rated');
+    await expect(page.locator('#verdict-label')).toHaveText('Not assessed');
     await expect(page.locator('#tech-probes')).not.toHaveAttribute('open', '');
   });
 
@@ -457,7 +465,7 @@ test.describe('Reset', () => {
     await setQuestion(page, 'vibe-1', 2);
     await page.locator('.reset-button').click();
     await expect(page.locator('#candidate-name')).toHaveValue('');
-    await expect(page.locator('#score-total')).toHaveText('18');
+    await expect(page.locator('#score-value')).toHaveText('0/18 rated');
   });
 
   test('reset closes all probe dropdowns', async ({ page }) => {
@@ -501,6 +509,7 @@ test.describe('Sessions', () => {
     expect(sessions[0].name).toBe('Alex Smith');
     expect(sessions[0].scores['comm-1']).toBe(2);
     expect(sessions[0].scores['comm-2']).toBe(0);
+    expect(sessions[0].scores['comm-3']).toBe(null);
   });
 
   test('reload restores the current session', async ({ page }) => {
@@ -508,12 +517,14 @@ test.describe('Sessions', () => {
     await page.locator('#role-select').selectOption('tech-lead');
     await setQuestion(page, 'story-1', 0);
     await page.locator('#notes').fill('Good energy');
+    await page.locator('#evidence-story').fill('Dates changed twice');
     await page.locator('#save-session-btn').click();
 
     await page.reload();
     await expect(page.locator('#candidate-name')).toHaveValue('Jamie Doe');
     await expect(page.locator('#role-select')).toHaveValue('tech-lead');
-    await expect(page.locator('#score-total')).toHaveText('17');
+    await expect(page.locator('#score-value')).toHaveText('1/18 rated');
+    await expect(page.locator('#evidence-story')).toHaveValue('Dates changed twice');
     await expect(page.locator('#notes')).toHaveValue('Good energy');
   });
 
@@ -543,7 +554,7 @@ test.describe('Sessions', () => {
     // Second is active; load first
     await items.nth(1).locator('button[data-action="load"]').click();
     await expect(page.locator('#candidate-name')).toHaveValue('First');
-    await expect(page.locator('#score-total')).toHaveText('19');
+    await expect(page.locator('input[name="comm-1"][value="2"]')).toBeChecked();
   });
 
   test('delete a session from the drawer', async ({ page }) => {
@@ -559,6 +570,35 @@ test.describe('Sessions', () => {
       return JSON.parse(localStorage.getItem('vibe-check-sessions') || '[]');
     });
     expect(sessions.length).toBe(0);
+  });
+});
+
+// ── Sessions saved before unrated questions existed ──
+
+test.describe('Version 1 sessions', () => {
+  const open = async (page, changes) => {
+    await page.evaluate(changes => {
+      const scores = {};
+      document.querySelectorAll('input[type="radio"]').forEach(r => { scores[r.name] = 1; });
+      localStorage.setItem('vibe-check-sessions', JSON.stringify([{
+        id: 'old', schemaVersion: 1, name: 'Old', role: 'tech-lead', notes: '', cheatNotes: '',
+        createdAt: '2026-01-01', updatedAt: '2026-01-01', scores: { ...scores, ...changes }
+      }]));
+      localStorage.setItem('vibe-check-current-id', 'old');
+    }, changes);
+    await page.reload();
+  };
+
+  test('an untouched one opens blank, not Borderline', async ({ page }) => {
+    await open(page, {});
+    await expect(page.locator('#verdict-label')).toHaveText('Not assessed');
+    await expect(page.locator('#legacy-note')).toBeHidden();
+  });
+
+  test('a rated one keeps its ratings and warns about defaults', async ({ page }) => {
+    await open(page, { 'comm-1': 2 });
+    await expect(page.locator('#score-value')).toHaveText('19/36');
+    await expect(page.locator('#legacy-note')).toBeVisible();
   });
 });
 
@@ -628,6 +668,7 @@ test.describe('Downloads', () => {
   test('Download Candidate Feedback triggers a file download', async ({ page }) => {
     await page.goto(PAGE);
     await page.locator('#candidate-name').fill('Jane Doe');
+    await setAllBase(page, 1);
     const downloadPromise = page.waitForEvent('download');
     await page.locator('button').filter({ hasText: 'Download Candidate Feedback' }).click();
     const download = await downloadPromise;
@@ -647,13 +688,16 @@ test.describe('Downloads', () => {
 
     expect(text).toContain('Test Candidate');
     expect(text).toContain('Internal Review');
-    expect(text).toContain('/36');
-    expect(text).toContain('Verdict');
+    expect(text).toContain('1 of 18');
+    expect(text).toContain('not calculated until every question is rated');
+    expect(text).toContain('none written down');
+    expect(text).not.toMatch(/probability \||proceed/i);
   });
 
   test('candidate feedback contains growth areas for weak scores', async ({ page }) => {
     await page.goto(PAGE);
     await page.locator('#candidate-name').fill('Low Scorer');
+    await setAllBase(page, 1);
     await setQuestion(page, 'tech-1', 0);
     await setQuestion(page, 'tech-2', 0);
     await setQuestion(page, 'tech-3', 0);
@@ -727,8 +771,9 @@ test.describe('Auto-Advance', () => {
 // ── Verdict Thresholds ──
 
 test.describe('Verdict Thresholds', () => {
-  test('Likely Pass at 67%', async ({ page }) => {
+  test('More strong than weak at 24 of 36', async ({ page }) => {
     await page.goto(PAGE);
+    await setAllBase(page, 1);
     // 6 questions at 2 + 12 at 1 = 24/36 = 67%
     await setQuestion(page, 'comm-1', 2);
     await setQuestion(page, 'comm-2', 2);
@@ -736,7 +781,7 @@ test.describe('Verdict Thresholds', () => {
     await setQuestion(page, 'story-1', 2);
     await setQuestion(page, 'story-2', 2);
     await setQuestion(page, 'story-3', 2);
-    await expect(page.locator('#verdict-label')).toHaveText('Likely Pass');
+    await expect(page.locator('#verdict-label')).toHaveText('More strong than weak');
   });
 
   test('Unlikely at low score', async ({ page }) => {
@@ -749,7 +794,7 @@ test.describe('Verdict Thresholds', () => {
     await setQuestion(page, 'story-1', 2);
     await setQuestion(page, 'story-2', 2);
     await setQuestion(page, 'story-3', 2);
-    await expect(page.locator('#verdict-label')).toHaveText('Unlikely');
+    await expect(page.locator('#verdict-label')).toHaveText('More weak than strong');
   });
 });
 
@@ -763,12 +808,11 @@ test.describe('Piece Profile', () => {
     await expect(tiles).toHaveCount(5);
   });
 
-  test('default scores auto-detect Knight as best match', async ({ page }) => {
+  test('no archetype is suggested before every question is rated', async ({ page }) => {
     await page.goto(PAGE);
-    // At default (all 3/6), Knight has highest match due to medium profile
-    await expect(page.locator('#piece-knight')).toHaveClass(/selected/);
-    await expect(page.locator('#piece-detail-name')).toHaveText('Knight');
-    await expect(page.locator('#piece-detail-tag')).toContainText('Best Match');
+    await expect(page.locator('.piece-tile.selected')).toHaveCount(0);
+    await expect(page.locator('#piece-detail')).toBeHidden();
+    await expect(page.locator('#sidebar-piece-name')).toHaveText('No archetype yet');
   });
 
   test('strong candidate matches Queen', async ({ page }) => {
@@ -801,11 +845,12 @@ test.describe('Piece Profile', () => {
     await page.locator('#piece-bishop').click();
     await expect(page.locator('#piece-detail-tag')).toContainText('Manual');
     await page.locator('#piece-bishop').click();
-    await expect(page.locator('#piece-detail-tag')).toContainText('Best Match');
+    await expect(page.locator('#piece-detail')).toBeHidden();
   });
 
   test('sidebar shows piece indicator', async ({ page }) => {
     await page.goto(PAGE);
+    await setAllBase(page, 1);
     await expect(page.locator('#sidebar-piece-icon')).toBeVisible();
     await expect(page.locator('#sidebar-piece-name')).toContainText('%');
   });
@@ -820,6 +865,7 @@ test.describe('Piece Profile', () => {
 
   test('piece detail shows dimension bars', async ({ page }) => {
     await page.goto(PAGE);
+    await setAllBase(page, 1);
     const dims = page.locator('#piece-dims .piece-dim-row');
     await expect(dims).toHaveCount(6);
   });
@@ -829,14 +875,15 @@ test.describe('Piece Profile', () => {
     await page.locator('#piece-bishop').click();
     await expect(page.locator('#piece-detail-tag')).toContainText('Manual');
     await page.locator('.reset-button').click();
-    await expect(page.locator('#piece-detail-tag')).toContainText('Best Match');
+    await expect(page.locator('#piece-detail')).toBeHidden();
   });
 
   test('internal report includes piece profile section', async ({ page }) => {
     await page.goto(PAGE);
+    await setAllBase(page, 1);
     const md = await page.evaluate(() => generateInternalReport());
     expect(md).toContain('## Piece Profile');
-    expect(md).toContain('Identified Piece');
+    expect(md).toContain('Closest Piece');
     expect(md).toContain('Dimension');
   });
 });

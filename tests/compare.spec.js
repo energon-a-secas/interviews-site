@@ -51,8 +51,8 @@ test.describe('Compare Page', () => {
     await page.goto(COMPARE);
     await page.locator('#left-select').selectOption('s-strong');
     await page.locator('#right-select').selectOption('s-weak');
-    await expect(page.locator('#left-content')).toContainText('100%');
-    await expect(page.locator('#right-content')).toContainText('0%');
+    await expect(page.locator('#left-content')).toContainText('36/36');
+    await expect(page.locator('#right-content')).toContainText('0/36');
     await expect(page.locator('#left-content')).toContainText('Queen');
     await expect(page.locator('#right-content')).toContainText('Pawn');
   });
@@ -66,8 +66,8 @@ test.describe('Compare Page', () => {
 
     await page.goto(COMPARE);
     await page.locator('#left-select').selectOption('s-a');
-    await expect(page.locator('#left-content')).toContainText('A');
+    await expect(page.locator('#left-content')).toContainText('19/36');
     await page.locator('#left-select').selectOption('s-b');
-    await expect(page.locator('#left-content')).toContainText('B');
+    await expect(page.locator('#left-content')).toContainText('17/36');
   });
 });

@@ -1,9 +1,12 @@
-import { CATEGORIES, PROBE_NAMES, HELP_CONTENT } from './data.js';
+import { CATEGORIES, HELP_CONTENT } from './data.js';
 import { state } from './state.js';
-import { getPlaceholderName, getCandidateName, sanitizeName, downloadMarkdown } from './utils.js';
+import {
+  getPlaceholderName, getCandidateName, sanitizeName, downloadMarkdown,
+  getAllQuestionNames, setVal
+} from './utils.js';
 import { calculate, updatePieceMatrix } from './scoring.js';
 import { generateInternalReport, generateCandidateReport } from './reports.js';
-import { gatherFormState, applyFormState, getAllQuestionNames } from './session.js';
+import { gatherFormState, applyFormState, writeEvidence, setLegacyDefaults } from './session.js';
 import {
   listSessions, getSession, saveSession, deleteSession as storageDelete,
   renameSession, exportSessions, importSessions,
@@ -51,7 +54,9 @@ function downloadInternal() {
 }
 
 function downloadFeedback() {
-  downloadMarkdown(generateCandidateReport(), sanitizeName(getCandidateName()) + '-feedback.md');
+  const draft = generateCandidateReport();
+  if (!draft) return;
+  downloadMarkdown(draft, sanitizeName(getCandidateName()) + '-feedback.md');
 }
 
 function resetAssessment() {
@@ -61,11 +66,9 @@ function resetAssessment() {
   document.getElementById('role-select').value = 'individual-contributor';
   document.getElementById('notes').value = '';
   document.getElementById('cheat-notes').value = '';
-  const allGroups = getAllQuestionNames();
-  allGroups.forEach(name => {
-    const mid = document.querySelector(`input[name="${name}"][value="1"]`);
-    if (mid) mid.checked = true;
-  });
+  getAllQuestionNames().forEach(name => setVal(name, null));
+  writeEvidence({});
+  setLegacyDefaults(false);
   document.getElementById('tech-probes').removeAttribute('open');
   document.getElementById('own-probes').removeAttribute('open');
   document.getElementById('solve-probes').removeAttribute('open');
@@ -136,6 +139,8 @@ function saveCurrentSession() {
     name: data.name,
     role: data.role,
     scores: data.scores,
+    evidence: data.evidence,
+    legacyDefaults: data.legacyDefaults,
     notes: data.notes,
     cheatNotes: data.cheatNotes,
     selectedPiece: data.selectedPiece,
@@ -331,7 +336,8 @@ export function initEvents() {
   });
 
   // Text inputs trigger auto-save
-  ['candidate-name', 'notes', 'cheat-notes', 'role-select'].forEach(id => {
+  ['candidate-name', 'notes', 'cheat-notes', 'role-select',
+    ...Object.keys(CATEGORIES).map(key => 'evidence-' + key)].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', scheduleAutoSave);
   });
